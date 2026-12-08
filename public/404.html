@@ -7,22 +7,25 @@
     <script>
       (function () {
         var path = window.location.pathname || '/';
+        var search = window.location.search || '';
+        var hash = window.location.hash || '';
         var marker = '/lesson/';
         var idx = path.indexOf(marker);
         if (idx !== -1) {
           var base = path.slice(0, idx + 1);
           var rawId = path.slice(idx + marker.length).split('/')[0];
           if (/^[a-zA-Z0-9_-]{1,64}$/.test(rawId)) {
-            window.location.replace(base + '?lesson=' + encodeURIComponent(rawId));
+            var extra = search ? '&' + search.replace(/^\?/, '') : '';
+            window.location.replace(base + '?lesson=' + encodeURIComponent(rawId) + extra + hash);
             return;
           }
-          window.location.replace(base);
+          window.location.replace(base + search + hash);
           return;
         }
         // Fallback for any other unknown sub-path under GitHub Pages repo
         var segments = path.split('/').filter(Boolean);
         var repoBase = segments.length > 0 ? '/' + segments[0] + '/' : '/';
-        window.location.replace(repoBase);
+        window.location.replace(repoBase + search + hash);
       })();
     </script>
   </head>

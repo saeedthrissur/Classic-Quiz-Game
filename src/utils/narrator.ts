@@ -293,6 +293,20 @@ class MaleStoryNarrator {
     }
 
     // 3. Live Google Gemini TTS Male ('Charon') via server /api/tts
+    if (!this.serverTtsUnavailable && typeof window !== 'undefined') {
+      const host = (window.location?.hostname || '').toLowerCase();
+      const proto = window.location?.protocol || '';
+      if (
+        proto === 'file:' ||
+        host.endsWith('.github.io') ||
+        host.endsWith('.gitlab.io') ||
+        host.endsWith('.pages.dev') ||
+        host.endsWith('.netlify.app')
+      ) {
+        this.serverTtsUnavailable = true;
+      }
+    }
+
     if (!this.serverTtsUnavailable) {
       const controller = new AbortController();
       this.abortController = controller;
