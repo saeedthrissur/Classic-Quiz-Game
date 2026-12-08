@@ -3323,16 +3323,8 @@ const FlagRopeHoistGame: React.FC<{
         }
       }
 
-      // Every full second: tick countdown & slight gravity slip
+      // Every full second: slight gravity slip
       if (halfSec % 2 === 0) {
-        setTimeLeft((t) => {
-          if (t <= 1) {
-            sound.playError();
-            setFailReason('⏱️ സമയം കഴിഞ്ഞു! 28 സെക്കൻഡിനുള്ളിൽ പതാക 100% ഉയർത്തണം.');
-            return 0;
-          }
-          return t - 1;
-        });
         setPct((p) => (p > 0 && p < 100 ? Math.max(0, p - 2) : p));
       }
     }, 500);
@@ -3392,8 +3384,8 @@ const FlagRopeHoistGame: React.FC<{
               <MinimalFlagIconBadge size="xs" />
               <span>{pct}%</span>
             </span>
-            <span className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${timeLeft <= 6 ? 'bg-rose-700 text-white animate-pulse' : 'bg-slate-800 text-white'}`}>
-              ⏱️ {timeLeft}s
+            <span className="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-slate-800 text-emerald-300">
+              ∞ സമയപരിധി ഇല്ല
             </span>
             {windGust && (
               <span className="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-black animate-pulse">
@@ -4542,7 +4534,7 @@ export const OptionalLessonMiniGame: React.FC<OptionalLessonMiniGameProps> = ({
     return (
       <GameFullscreenShell
         title={title}
-        subtitle="അനുവാദമുള്ള ചുമരിൽ 5 ഭാഗങ്ങൾക്കും ചേരുന്ന നിറം തിരഞ്ഞെടുത്ത് പെയിന്റ് ചെയ്യൂ — തെറ്റായ നിറമോ സ്വകാര്യ ഗേറ്റിൽ തട്ടലോ സമയം തീരലോ കവചം തകർക്കും!"
+        subtitle="അനുവാദമുള്ള ചുമരിൽ 5 ഭാഗങ്ങൾക്കും ചേരുന്ന നിറം തിരഞ്ഞെടുത്ത് പെയിന്റ് ചെയ്യൂ — തെറ്റായ നിറമോ സ്വകാര്യ ഗേറ്റിൽ തട്ടലോ കവചം തകർക്കും!"
         isGameDone={externalCompleted}
         onSkipGame={onComplete}
       >
@@ -4560,7 +4552,7 @@ export const OptionalLessonMiniGame: React.FC<OptionalLessonMiniGameProps> = ({
     return (
       <GameFullscreenShell
         title={title}
-        subtitle="കലക്കിവെച്ച ഭാഗങ്ങളിൽ നിന്ന് 30 സെക്കൻഡിനുള്ളിൽ തറ മുതൽ പ്രസംഗപീഠം വരെ ശരിയായ ക്രമത്തിൽ തിരഞ്ഞെടുക്കൂ! അപകട വസ്തുക്കളും തെറ്റായ ക്രമവും കവചം തകർക്കും."
+        subtitle="കലക്കിവെച്ച ഭാഗങ്ങളിൽ നിന്ന് തറ മുതൽ പ്രസംഗപീഠം വരെ ശരിയായ ക്രമത്തിൽ തിരഞ്ഞെടുക്കൂ! അപകട വസ്തുക്കളും തെറ്റായ ക്രമവും കവചം തകർക്കും."
         isGameDone={externalCompleted}
         onSkipGame={onComplete}
       >
@@ -4647,7 +4639,7 @@ export const OptionalLessonMiniGame: React.FC<OptionalLessonMiniGameProps> = ({
   if (lessonKey === 'storyboard') {
     const title = '📱 SKSSF സൈബർ വിംഗ് (സൈകോൺ) — ലൈവ് ഫീഡ് മോഡറേറ്റർ!';
     const subtitle =
-      'നല്ല സൈകോൺ / SKICR / സഹചാരി പോസ്റ്റുകൾ പബ്ലിഷ് (➡️) ചെയ്യൂ, വ്യാജ വാർത്തകളും പ്രകോപന തർക്കങ്ങളും ബ്ലോക്ക് (⬅️) ചെയ്യൂ! തെറ്റായ തീരുമാനമോ സമയം തീരലോ വ്യാജ സ്പാം ആക്രമണമോ സുരക്ഷാ പോയിന്റ് കുറയ്ക്കും.';
+      'നല്ല സൈകോൺ / SKICR / സഹചാരി പോസ്റ്റുകൾ പബ്ലിഷ് (➡️) ചെയ്യൂ, വ്യാജ വാർത്തകളും പ്രകോപന തർക്കങ്ങളും ബ്ലോക്ക് (⬅️) ചെയ്യൂ! തെറ്റായ തീരുമാനവും വ്യാജ സ്പാം പോസ്റ്റും സുരക്ഷാ പോയിന്റ് കുറയ്ക്കും.';
     return (
       <GameFullscreenShell
         title={title}

@@ -43,34 +43,7 @@ export interface OfficialLinkItem {
   tags: string[];
 }
 
-export const OFFICIAL_PDF_GUIDES: OfficialPdfGuide[] = [
-  {
-    id: 'samastha_history_movements',
-    title: 'സമസ്ത കേരള ജംഇയ്യത്തുൽ ഉലമ: ചരിത്രവും പ്രസ്ഥാനങ്ങളും',
-    subtitle: '1921–1926 രൂപീകരണം, SKJU, SKIMVB, SMF, SYS, SKSSF 17 വിങ്ങുകൾ, SKSBV, പ്രത്യേക സെല്ലുകൾ',
-    pagesLabel: '9 പേജ് PDF',
-    href: './assets/illustrations/__________________________________acec109b.pdf',
-    downloadName: 'Samastha_History_and_Movements.pdf',
-    highlights: [
-      '1926 ജൂൺ 26 കോഴിക്കോട് ടൗൺഹാൾ രൂപീകരണ ചരിത്രം',
-      'SKIMVB, SNEC, CSWC, Al-Birr, ജാമിഅ നൂരിയ്യ, അൽ-മുഅല്ലിം വിവരങ്ങൾ',
-      'SKSSF ഉപവിങ്ങുകൾ & SKSBV ബാലവേദി സമഗ്ര വിവരണം',
-    ],
-  },
-  {
-    id: 'samastha_2025_links_overview',
-    title: 'സമസ്ത സംഘടനകളുടെ സമഗ്ര അവലോകനവും ഔദ്യോഗിക ലിങ്കുകളും (2025)',
-    subtitle: 'എല്ലാ ഔദ്യോഗിക വെബ്സൈറ്റുകളും യൂട്യൂബ് ചാനലുകളും ഇ-പേപ്പർ-മാഗസിൻ പോർട്ടലുകളും',
-    pagesLabel: '6 പേജ് PDF',
-    href: './assets/illustrations/___________________________________________________..._df220e8e.pdf',
-    downloadName: 'Samastha_2025_Official_Links_Guide.pdf',
-    highlights: [
-      'SKJU org-details/1 മുതൽ 14 വരെയുള്ള എല്ലാ ഉപസംഘടനാ ലിങ്കുകളും',
-      'SKIMVB, SNEC, CSWC, Al-Birr, ASMI, E-Learning, Jamia, MEAEC സൈറ്റുകൾ',
-      'SKSSF വിങ്ങുകൾ, സുപ്രഭാതം ഇ-പേപ്പർ, കുരുന്നുകൾ, സന്തുഷ്ട കുടുംബം & യൂട്യൂബ് ചാനലുകൾ',
-    ],
-  },
-];
+export const OFFICIAL_PDF_GUIDES: OfficialPdfGuide[] = [];
 
 export const OFFICIAL_LINK_CATEGORIES: { id: OfficialLinkCategory | 'all'; label: string; emoji: string }[] = [
   { id: 'all', label: 'എല്ലാം', emoji: '🌐' },

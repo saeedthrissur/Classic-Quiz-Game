@@ -615,18 +615,13 @@ export function getSequentialFrontierIndex(completedIds: string[]): number {
 }
 
 /**
- * True ONLY if the learner has genuinely unlocked this lesson through sequential play
- * (or already completed it, or devUnlocked is active).
+ * Classic Version: all 62 lessons are freely unlocked from the start so learners can play any lesson or game.
  */
 export function isLessonSequentiallyUnlocked(
   lessonId: string,
-  completedIds: string[],
-  devUnlocked = false
+  _completedIds: string[],
+  _devUnlocked = false
 ): boolean {
-  if (devUnlocked) return true;
-  const idx = ALL_LESSONS.findIndex((l) => l.id === lessonId);
-  if (idx < 0) return false;
-  if (completedIds.includes(lessonId)) return true;
-  return idx <= getSequentialFrontierIndex(completedIds);
+  return ALL_LESSONS.some((l) => l.id === lessonId);
 }
 

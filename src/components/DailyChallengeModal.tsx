@@ -33,8 +33,8 @@ export const DAILY_SPECIAL_GAMES: DailySpecialGameMeta[] = [
     shortDay: 'ഞാ',
     dayName: 'ഞായർ',
     emoji: '⚡',
-    title: 'സ്പീഡ് ഫ്ലാഷ് ക്വിസ്',
-    tagline: '60 സെക്കൻഡിൽ 5 വേഗതയേറിയ SKSSF ചോദ്യങ്ങൾ',
+    title: 'ക്വിക്ക് ഫ്ലാഷ് ക്വിസ്',
+    tagline: '5 രസകരമായ SKSSF ചോദ്യങ്ങൾ (സമയപരിധി ഇല്ല)',
     type: 'speed_quiz',
   },
   {
@@ -415,17 +415,7 @@ export const DailyChallengeModal: React.FC<DailyChallengeModalProps> = ({
     };
   }, [isOpen]);
 
-  // Countdown timer for Sunday Speed Flash Quiz
-  useEffect(() => {
-    if (!isOpen || phase !== 'playing' || selectedGame.type !== 'speed_quiz') return;
-    if (timeLeft <= 0) {
-      finishGame(score, SPEED_QUIZ_ITEMS.length);
-      return;
-    }
-    const id = window.setTimeout(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, phase, selectedGame.type, timeLeft]);
+  // All 7 daily special games are untimed in Classic Version
 
   const last7Days = useMemo(() => {
     const activeSet = new Set(dailyState.streakHistoryDates || [dailyState.todayDate]);
@@ -776,12 +766,6 @@ export const DailyChallengeModal: React.FC<DailyChallengeModalProps> = ({
               </h3>
               <p className="text-xs text-slate-600 mt-0.5">{selectedGame.tagline}</p>
             </div>
-            {phase === 'playing' && selectedGame.type === 'speed_quiz' && (
-              <div className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-black tabular-nums">
-                <Clock className="w-3.5 h-3.5" />
-                <span>{timeLeft}s</span>
-              </div>
-            )}
           </div>
 
           {phase === 'ready' && (

@@ -179,20 +179,7 @@ export const SamasthaPortalRouterGame: React.FC<{
     setFeedback('🌐 ഓരോ വിദ്യാർത്ഥിയുടെയും ആവശ്യം വായിച്ച് ശരിയായ സമസ്ത ഔദ്യോഗിക പോർട്ടലിലേക്ക് നയിക്കൂ!');
   };
 
-  useEffect(() => {
-    if (!started || won || failed) return;
-    const t = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          sound.playError();
-          setFailReason('⏱️ ഹെൽപ്പ്‌ഡെസ്ക് സമയം കഴിഞ്ഞു! 40 സെക്കൻഡിനുള്ളിൽ 6 പേരെയും ശരിയായ പോർട്ടലിലേക്ക് നയിക്കണം.');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(t);
-  }, [started, won, failed]);
+  // Untimed classic mode: no countdown timer
 
   const handlePick = (portalId: string) => {
     sound.unlockAudio();
@@ -242,12 +229,8 @@ export const SamasthaPortalRouterGame: React.FC<{
               <span className="px-2 py-0.5 rounded-lg bg-sky-500/25 text-sky-200 text-xs font-extrabold tabular-nums">
                 🌐 {won ? PORTAL_CASES.length : idx}/{PORTAL_CASES.length}
               </span>
-              <span
-                className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${
-                  timeLeft <= 8 && started && !won ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-800 text-white'
-                }`}
-              >
-                ⏱️ {timeLeft}s
+              <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-200 text-xs font-extrabold">
+                ∞ സമയപരിധി ഇല്ല
               </span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -538,20 +521,7 @@ export const SamasthaMediaStudioGame: React.FC<{
     setFeedback('📺 ലൈവ് സ്റ്റുഡിയോ ഓൺ എയർ! ഓരോ പ്രേക്ഷകന്റെയും ചോദ്യത്തിന് ശരിയായ മാധ്യമം/യൂട്യൂബ് ചാനൽ കണക്ട് ചെയ്യൂ!');
   };
 
-  useEffect(() => {
-    if (!started || won || failed) return;
-    const t = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          sound.playError();
-          setFailReason('⏱️ ലൈവ് ബ്രോഡ്‌കാസ്റ്റ് സമയം കഴിഞ്ഞു! 40 സെക്കൻഡിനുള്ളിൽ 6 ചാനലുകളും കണക്ട് ചെയ്യണം.');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(t);
-  }, [started, won, failed]);
+  // Untimed classic mode: no countdown timer
 
   const handleConnect = (channel: StudioChannel) => {
     sound.unlockAudio();
@@ -600,12 +570,8 @@ export const SamasthaMediaStudioGame: React.FC<{
               <span className="px-2 py-0.5 rounded-lg bg-purple-500/30 text-purple-100 text-xs font-extrabold tabular-nums">
                 📺 {won ? BROADCAST_REQUESTS.length : idx}/{BROADCAST_REQUESTS.length}
               </span>
-              <span
-                className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${
-                  timeLeft <= 8 && started && !won ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-800 text-white'
-                }`}
-              >
-                ⏱️ {timeLeft}s
+              <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-200 text-xs font-extrabold">
+                ∞ സമയപരിധി ഇല്ല
               </span>
             </div>
             <div className="flex items-center gap-1.5">

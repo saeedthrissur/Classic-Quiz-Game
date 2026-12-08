@@ -330,7 +330,7 @@ export const CyberWingCyconFeedGame: React.FC<CyberWingCyconFeedGameProps> = ({
             maxTime: 5.0,
           });
           setFeedback({
-            text: '🚨 വ്യാജ സ്പാം ആക്രമണം! 5 സെക്കൻഡിനുള്ളിൽ 3 വ്യാജ സന്ദേശങ്ങളിലും തൊട്ട് നീക്കം ചെയ്യൂ!',
+            text: '🚨 വ്യാജ സ്പാം ആക്രമണം! 3 വ്യാജ സന്ദേശങ്ങളിലും തൊട്ട് നീക്കം ചെയ്യൂ!',
             tone: 'warn',
           });
           return;
@@ -357,42 +357,7 @@ export const CyberWingCyconFeedGame: React.FC<CyberWingCyconFeedGameProps> = ({
     ]
   );
 
-  // Per-card live countdown timer (pauses during bot attack or blurred shell overlay)
-  useEffect(() => {
-    if (phase !== 'playing' || botAttack.active || stagePaused) return;
-    const interval = window.setInterval(() => {
-      setCardTimeLeft((prev) => {
-        const next = Math.max(0, +(prev - 0.1).toFixed(1));
-        if (next <= 0) {
-          window.clearInterval(interval);
-          triggerDamage('⏱️ സമയം തീർന്നു! പരിശോധിക്കാത്ത പോസ്റ്റ് ഫീഡിൽ ലീക്ക് ആയി!', true);
-        }
-        return next;
-      });
-    }, 100);
-    return () => window.clearInterval(interval);
-  }, [phase, botAttack.active, stagePaused, deckIdx, triggerDamage]);
-
-  // Spam-bot attack countdown timer
-  useEffect(() => {
-    if (phase !== 'playing' || !botAttack.active || stagePaused) return;
-    const interval = window.setInterval(() => {
-      setBotAttack((prev) => {
-        if (!prev.active) return prev;
-        const next = Math.max(0, +(prev.timeLeft - 0.1).toFixed(1));
-        if (next <= 0) {
-          window.clearInterval(interval);
-          window.setTimeout(() => {
-            setBotAttack({ active: false, nodes: [], timeLeft: 5.0, maxTime: 5.0 });
-            triggerDamage('⚠️ വ്യാജ സ്പാം ഫയർവാൾ മറികടന്ന് ഫീഡിൽ കയറി!', false);
-          }, 0);
-          return { ...prev, timeLeft: 0 };
-        }
-        return { ...prev, timeLeft: next };
-      });
-    }, 100);
-    return () => window.clearInterval(interval);
-  }, [phase, botAttack.active, stagePaused, triggerDamage]);
+  // Untimed classic mode: no per-card or spam countdown timers
 
   // Keyboard shortcuts (ArrowLeft / ArrowRight)
   useEffect(() => {
@@ -560,27 +525,12 @@ export const CyberWingCyconFeedGame: React.FC<CyberWingCyconFeedGameProps> = ({
       {/* ACTIVE GAMEPLAY ARENA */}
       {phase === 'playing' && (
         <div className="relative space-y-3">
-          {/* Urgency Countdown Bar */}
           {!botAttack.active && (
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-[11px] font-extrabold">
-                <span className="text-cyan-200">
-                  ⏱️ പോസ്റ്റ് പരിശോധന സമയം (കാർഡ് വലിച്ചിടാം അല്ലെങ്കിൽ ബട്ടൺ അമർത്താം)
-                </span>
-                <span
-                  className={`tabular-nums font-black ${
-                    cardTimeLeft <= 2.2 ? 'text-rose-400 animate-pulse' : 'text-amber-300'
-                  }`}
-                >
-                  {cardTimeLeft.toFixed(1)}s
-                </span>
-              </div>
-              <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden border border-slate-700">
-                <div
-                  className={`h-full transition-all duration-100 ${timerColor}`}
-                  style={{ width: `${timePct}%` }}
-                />
-              </div>
+            <div className="flex items-center justify-between text-[11px] font-extrabold px-1">
+              <span className="text-cyan-200">
+                💻 കാർഡ് വലിച്ചിടാം അല്ലെങ്കിൽ ബട്ടൺ അമർത്താം
+              </span>
+              <span className="text-emerald-300">∞ സമയപരിധി ഇല്ല</span>
             </div>
           )}
 
@@ -592,19 +542,9 @@ export const CyberWingCyconFeedGame: React.FC<CyberWingCyconFeedGameProps> = ({
                   <AlertTriangle className="w-4 h-4" />
                   വ്യാജ സ്പാം ആക്രമണം! 3 സന്ദേശങ്ങളിലും തൊടൂ!
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-rose-400/60 text-amber-300 text-xs font-black tabular-nums">
-                  ⏱️ {botAttack.timeLeft.toFixed(1)}s
+                <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-emerald-400/60 text-emerald-300 text-xs font-black">
+                  ∞ സമയപരിധി ഇല്ല
                 </span>
-              </div>
-
-              {/* Breach Danger Bar */}
-              <div className="mt-2 h-2 w-full rounded-full bg-slate-900 overflow-hidden border border-rose-500/40 relative z-10">
-                <div
-                  className="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-100"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, ((botAttack.maxTime - botAttack.timeLeft) / botAttack.maxTime) * 100))}%`,
-                  }}
-                />
               </div>
 
               {/* Interactive Glitch Bot Targets */}

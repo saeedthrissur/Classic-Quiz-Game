@@ -2203,7 +2203,6 @@ export const LessonProgressTrack: React.FC<{
           {items.map((item, idx) => {
             const isCurrent = item.id === activeId;
             const isDone = completedLessonIds.includes(item.lessonId);
-            const isReachable = devUnlocked || isCurrent || isDone || idx < activeIdx;
             return (
               <button
                 key={item.id}
@@ -2212,26 +2211,19 @@ export const LessonProgressTrack: React.FC<{
                 title={item.label}
                 onClick={() => {
                   sound.unlockAudio();
-                  if (isReachable) {
-                    sound.playClick();
-                    setTouchedNotice(`${item.emoji || '📘'} ${idx + 1}. ${item.label}`);
-                    onSelectCompleted(item.id);
-                  } else {
-                    sound.playError();
-                    setTouchedNotice(`🔒 ${item.label}`);
-                  }
+                  sound.playClick();
+                  setTouchedNotice(`${item.emoji || '📘'} ${idx + 1}. ${item.label}`);
+                  onSelectCompleted(item.id);
                 }}
-                className={`lesson-card-lift w-8 h-8 rounded-lg text-sm flex items-center justify-center border ${
+                className={`lesson-card-lift w-8 h-8 rounded-lg text-sm flex items-center justify-center border cursor-pointer ${
                   isCurrent
-                    ? 'bg-emerald-700 text-white border-emerald-900 shadow-2xs scale-105 cursor-pointer'
+                    ? 'bg-emerald-700 text-white border-emerald-900 shadow-2xs scale-105'
                     : isDone
-                    ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100 cursor-pointer'
-                    : isReachable
-                    ? 'bg-white text-slate-800 border-slate-300 hover:border-emerald-400 cursor-pointer'
-                    : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                    ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-emerald-400'
                 }`}
               >
-                {isDone ? '✅' : isCurrent ? item.emoji || '▶️' : isReachable ? item.emoji || '📘' : '🔒'}
+                {isDone ? '✅' : isCurrent ? item.emoji || '▶️' : item.emoji || '📘'}
               </button>
             );
           })}

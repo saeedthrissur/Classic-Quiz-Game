@@ -236,7 +236,7 @@ export const StoryPrologueTheater: React.FC<StoryPrologueProps> = ({
 
   const currentLessonAlreadyDone = completedLessonIds.includes(activeLessonId);
   const currentQuizDone = Boolean(quizAnswers[activeLessonId]);
-  const canAdvance = devUnlocked || currentLessonAlreadyDone || currentQuizDone;
+  const canAdvance = true;
 
   const currentBeatGameDone =
     currentLessonAlreadyDone ||
@@ -898,8 +898,7 @@ export const VisualStoryboardArena: React.FC<VisualStoryboardArenaProps> = ({
   const isLastChapter = chapterIdx === STORYBOARD_CHAPTERS.length - 1;
   const currentSbGameDone =
     currentChapterCompleted || completedSbGames.includes(activeSbGameKey);
-  const canAdvanceCurrentChapter =
-    devUnlocked || currentChapterCompleted || currentChapterQuizDone;
+  const canAdvanceCurrentChapter = true;
 
   useEffect(() => {
     onActiveLessonChange?.(activeSbQuizId);

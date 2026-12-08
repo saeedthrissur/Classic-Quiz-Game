@@ -276,7 +276,6 @@ export const WallWritingPaintGame: React.FC<PracticalGameProps> = ({
   const [completedZones, setCompletedZones] = useState<MuralZone['id'][]>([]);
   const [activeZonePct, setActiveZonePct] = useState(0);
   const [shields, setShields] = useState(3);
-  const [timeLeft, setTimeLeft] = useState(WALL_TIME_LIMIT);
   const [won, setWon] = useState(false);
   const [failReason, setFailReason] = useState('');
   const [statusMsg, setStatusMsg] = useState<{ text: string; tone: 'info' | 'ok' | 'err' }>({
@@ -284,7 +283,7 @@ export const WallWritingPaintGame: React.FC<PracticalGameProps> = ({
     tone: 'info',
   });
 
-  const failed = (shields <= 0 || timeLeft <= 0) && !won;
+  const failed = shields <= 0 && !won;
   const activeZone = useMemo(
     () => MURAL_ZONES.find((z) => !completedZones.includes(z.id)) || null,
     [completedZones]
@@ -302,24 +301,6 @@ export const WallWritingPaintGame: React.FC<PracticalGameProps> = ({
   const stagePausedRef = useRef(stagePaused);
   stagePausedRef.current = stagePaused;
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  // Countdown timer (pauses cleanly while overlay is up or tab hidden)
-  useEffect(() => {
-    if (won || failed || stagePaused) return;
-    const timer = window.setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(timer);
-          setFailReason('⏱️ സമയം തീർന്നു! സാരമില്ല, നമുക്ക് ഒന്നുകൂടി ശ്രമിക്കാം.');
-          sound.playError();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [won, failed, stagePaused]);
 
   // Smooth 60fps Canvas Renderer with cached static wall background + pause/visibility awareness
   useEffect(() => {
@@ -954,7 +935,6 @@ export const WallWritingPaintGame: React.FC<PracticalGameProps> = ({
     setCompletedZones([]);
     setActiveZonePct(0);
     setShields(3);
-    setTimeLeft(WALL_TIME_LIMIT);
     setSelectedColor('sky');
     setWon(false);
     setFailReason('');
@@ -987,14 +967,8 @@ export const WallWritingPaintGame: React.FC<PracticalGameProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            className={`px-2 py-0.5 rounded-lg text-xs font-black tabular-nums border ${
-              timeLeft <= 12
-                ? 'bg-rose-600/80 border-rose-300 text-white animate-pulse'
-                : 'bg-white/10 border-white/20 text-amber-300'
-            }`}
-          >
-            ⏱️ {timeLeft}s
+          <span className="px-2 py-0.5 rounded-lg text-xs font-black bg-white/10 border border-white/20 text-emerald-200">
+            ∞ സമയപരിധി ഇല്ല
           </span>
           <span className="px-2 py-0.5 rounded-lg bg-white/10 text-emerald-200 text-xs font-black tabular-nums">
             {completedZones.length}/{MURAL_ZONES.length}
@@ -1165,7 +1139,6 @@ export const StageBuildSequenceGame: React.FC<PracticalGameProps> = ({
   const [deck, setDeck] = useState<StageStepItem[]>(() => shuffleStageParts());
   const [placed, setPlaced] = useState<StageStepId[]>([]);
   const [shields, setShields] = useState(3);
-  const [timeLeft, setTimeLeft] = useState(STAGE_TIME_LIMIT);
   const [touchedTip, setTouchedTip] = useState<{ text: string; tone: 'info' | 'ok' | 'err' }>({
     text: `📋 ഘട്ടം 1/7: ${STAGE_CORRECT_ORDER[0].clue}`,
     tone: 'info',
@@ -1173,24 +1146,7 @@ export const StageBuildSequenceGame: React.FC<PracticalGameProps> = ({
   const [failReason, setFailReason] = useState('');
   const [won, setWon] = useState(false);
 
-  const failed = (shields <= 0 || timeLeft <= 0) && !won;
-
-  // Countdown timer (pauses cleanly during blurred briefing / defeat / win overlays)
-  useEffect(() => {
-    if (won || failed || stagePaused) return;
-    const t = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(t);
-          setFailReason('⏱️ സമയം തീർന്നു! സമ്മേളനം തുടങ്ങുന്നതിന് മുമ്പ് സ്റ്റേജ് ഒരുക്കാൻ കഴിഞ്ഞില്ല.');
-          sound.playError();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(t);
-  }, [won, failed, stagePaused]);
+  const failed = shields <= 0 && !won;
 
   const handleStep = (step: StageStepItem) => {
     sound.unlockAudio();
@@ -1251,7 +1207,6 @@ export const StageBuildSequenceGame: React.FC<PracticalGameProps> = ({
     setDeck(shuffleStageParts());
     setPlaced([]);
     setShields(3);
-    setTimeLeft(STAGE_TIME_LIMIT);
     setWon(false);
     setFailReason('');
     setTouchedTip({
@@ -1274,14 +1229,8 @@ export const StageBuildSequenceGame: React.FC<PracticalGameProps> = ({
           </span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            className={`px-2 py-0.5 rounded-lg text-xs font-black tabular-nums border ${
-              timeLeft <= 8
-                ? 'bg-rose-600/80 border-rose-300 text-white animate-pulse'
-                : 'bg-white/10 border-white/20 text-amber-300'
-            }`}
-          >
-            ⏱️ {timeLeft}s
+          <span className="px-2 py-0.5 rounded-lg text-xs font-black bg-white/10 border border-white/20 text-emerald-200">
+            ∞ സമയപരിധി ഇല്ല
           </span>
           <GameShatterLives lives={shields} maxLives={3} dark compact />
           <button
@@ -1445,31 +1394,14 @@ export const StadiumCleanupViqayaGame: React.FC<PracticalGameProps> = ({
   const [disposed, setDisposed] = useState(isCompleted);
   const [truckDrive, setTruckDrive] = useState(isCompleted);
   const [shields, setShields] = useState(3);
-  const [timeLeft, setTimeLeft] = useState(25);
-  const [started, setStarted] = useState(false);
   const [warn, setWarn] = useState<string | null>(null);
 
   const allLoaded = collected.length === STADIUM_WASTE.length;
-  const failed = (shields <= 0 || timeLeft <= 0) && !disposed;
-
-  useEffect(() => {
-    if (!started || disposed || failed) return;
-    const id = window.setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          sound.playError();
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, disposed, failed]);
+  const failed = shields <= 0 && !disposed;
 
   const pickWaste = (id: string) => {
     sound.unlockAudio();
     if (failed || disposed || collected.includes(id)) return;
-    if (!started) setStarted(true);
     sound.playPop();
     setWarn(null);
     setCollected((prev) => [...prev, id]);
@@ -1478,7 +1410,6 @@ export const StadiumCleanupViqayaGame: React.FC<PracticalGameProps> = ({
   const hitGoodGear = (label: string) => {
     sound.unlockAudio();
     if (failed || disposed) return;
-    if (!started) setStarted(true);
     sound.playError();
     const rem = Math.max(0, shields - 1);
     setShields(rem);
@@ -1505,8 +1436,6 @@ export const StadiumCleanupViqayaGame: React.FC<PracticalGameProps> = ({
     setDisposed(false);
     setTruckDrive(false);
     setShields(3);
-    setTimeLeft(25);
-    setStarted(false);
     setWarn(null);
   };
 
@@ -1514,9 +1443,9 @@ export const StadiumCleanupViqayaGame: React.FC<PracticalGameProps> = ({
     <div className="relative bg-white rounded-2xl border-2 border-emerald-200 p-3 space-y-2.5 shadow-sm overflow-hidden">
       <CompactGameBar
         icon="🏟️"
-        progress={`${collected.length}/${STADIUM_WASTE.length} · ⏱️${timeLeft}s`}
+        progress={`${collected.length}/${STADIUM_WASTE.length}`}
         title="🏟️ പരിപാടി ഗ്രൗണ്ട് / സ്റ്റേഡിയം ശുചീകരണം"
-        subtitle="25 സെക്കൻഡിനുള്ളിൽ മാലിന്യങ്ങൾ മാത്രം വിഖായ വാഹനത്തിലേക്ക് ശേഖരിച്ച് ഡിസ്പോസ് ചെയ്യൂ! 🎙️ മൈക്കും 🟩 കൊടിയും കളയരുത്!"
+        subtitle="മാലിന്യങ്ങൾ മാത്രം വിഖായ വാഹനത്തിലേക്ക് ശേഖരിച്ച് ഡിസ്പോസ് ചെയ്യൂ! 🎙️ മൈക്കും 🟩 കൊടിയും കളയരുത്!"
         done={disposed}
         shields={shields}
         logoSrc={OFFICIAL_WING_LOGOS.viqaya.src}
@@ -1528,7 +1457,7 @@ export const StadiumCleanupViqayaGame: React.FC<PracticalGameProps> = ({
         {/* Stadium Stands Backdrop */}
         <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-slate-800 to-slate-700/85 flex items-center justify-between px-4 text-xs font-extrabold text-amber-300">
           <span>🏟️ {disposed ? '✨ വൃത്തിയായി!' : `മാലിന്യം: ${collected.length}/${STADIUM_WASTE.length}`}</span>
-          <span className={timeLeft <= 6 ? 'text-rose-300 animate-pulse' : 'text-emerald-200'}>⏱️ {timeLeft}s</span>
+          <span className="text-emerald-200">∞ സമയപരിധി ഇല്ല</span>
         </div>
 
         {/* Good Equipment Decoys (DO NOT THROW!) */}
@@ -1602,8 +1531,8 @@ export const StadiumCleanupViqayaGame: React.FC<PracticalGameProps> = ({
 
       {failed && (
         <GameDefeatBurstOverlay
-          title={timeLeft <= 0 ? '⏱️ ശുചീകരണ സമയം കഴിഞ്ഞു!' : '⚠️ നല്ല സാധനങ്ങൾ മാലിന്യത്തിൽ ഇട്ടു!'}
-          reason="🎙️ മൈക്കും 🟩 കൊടിയും തൊടാതെ മാലിന്യങ്ങൾ മാത്രം വേഗത്തിൽ ശേഖരിച്ച് ഡിസ്പോസ് ചെയ്യൂ!"
+          title="⚠️ നല്ല സാധനങ്ങൾ മാലിന്യത്തിൽ ഇട്ടു!"
+          reason="🎙️ മൈക്കും 🟩 കൊടിയും തൊടാതെ മാലിന്യങ്ങൾ മാത്രം ശേഖരിച്ച് ഡിസ്പോസ് ചെയ്യൂ!"
           scoreText={`🗑️ ${collected.length}/${STADIUM_WASTE.length}`}
           onRetry={reset}
         />

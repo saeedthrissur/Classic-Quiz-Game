@@ -236,14 +236,8 @@ export const LessonFlowProvider: React.FC<{
   );
 
   const isLessonConfirmed = useCallback(
-    (lessonId?: string) => {
-      const id = lessonId || activeLessonId;
-      if (devUnlocked) return true;
-      if (!id) return true;
-      if (quizDoneLessons[id]) return true;
-      return Boolean(confirmedLessons[id]);
-    },
-    [activeLessonId, confirmedLessons, devUnlocked, quizDoneLessons]
+    (_lessonId?: string) => true,
+    []
   );
 
   const markGameDone = useCallback(
@@ -511,7 +505,7 @@ export const FloatingPageNavigator: React.FC<{ visible?: boolean }> = ({ visible
                 ) : nextTarget === 'quiz' ? (
                   <span className="text-[11px] font-black text-amber-800">← ഇനി ഇത്</span>
                 ) : (
-                  <span className="text-[10px] text-slate-400">🔒 പാഠത്തിന് ശേഷം</span>
+                  <span className="text-[11px] font-bold text-emerald-700">തുറക്കാം</span>
                 )}
               </button>
 

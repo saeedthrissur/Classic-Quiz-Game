@@ -123,7 +123,7 @@ const RealisticChestUnlockGame: React.FC<{
   const [catchToast, setCatchToast] = useState<string | null>(null);
   const [activeArt, setActiveArt] = useState<EraArtifactItem | null>(null);
   const [statusMsg, setStatusMsg] = useState<string>(
-    '⛵ ഉരു ഇടത്തോട്ടും വലത്തോട്ടും നീക്കി 35 സെക്കൻഡിനുള്ളിൽ 3 ചരിത്ര ചുരുളുകൾ (📜) ശേഖരിക്കൂ! ⛈️ കൊടുങ്കാറ്റും 🪨 പാറയും ഒഴിവാക്കൂ.'
+    '⛵ ഉരു ഇടത്തോട്ടും വലത്തോട്ടും നീക്കി 3 ചരിത്ര ചുരുളുകൾ (📜) ശേഖരിക്കൂ! ⛈️ കൊടുങ്കാറ്റും 🪨 പാറയും ഒഴിവാക്കൂ.'
   );
 
   const laneRef = useRef<0 | 1 | 2>(1);
@@ -168,23 +168,7 @@ const RealisticChestUnlockGame: React.FC<{
     return () => window.removeEventListener('keydown', onKey);
   }, [stagePaused, failed, won, steer]);
 
-  // 35-second Monsoon Deadline Countdown (pauses while blurred overlay is open)
-  useEffect(() => {
-    if (stagePaused || failed || won) return;
-    const t = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(t);
-          setFailed(true);
-          setFailReason('⏱️ മൺസൂൺ കൊടുങ്കാറ്റ് ശക്തമായി! 35 സെക്കൻഡിനുള്ളിൽ 3 ചരിത്ര ചുരുളുകളും തീരത്തെത്തിക്കാനായില്ല.');
-          sound.playError();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(t);
-  }, [stagePaused, failed, won]);
+  // Untimed classic mode: no countdown timer
 
   // Main Sea Voyage Loop (faster waves + double-lane hazard barriers for real dodging!)
   useEffect(() => {
@@ -318,14 +302,8 @@ const RealisticChestUnlockGame: React.FC<{
           ⛵ 1921–1926 ചരിത്ര കടൽയാത്ര · 📜 {collectedCount}/{artifacts.length}
         </span>
         <div className="flex items-center gap-2">
-          <span
-            className={`px-2 py-0.5 rounded-lg text-xs font-black tabular-nums border ${
-              timeLeft <= 10 && !won
-                ? 'bg-rose-600 border-rose-300 text-white animate-pulse'
-                : 'bg-slate-900/90 border-sky-400/40 text-amber-300'
-            }`}
-          >
-            ⏱️ {timeLeft}s
+          <span className="px-2 py-0.5 rounded-lg text-xs font-black border bg-slate-900/90 border-sky-400/40 text-emerald-300">
+            ∞ സമയപരിധി ഇല്ല
           </span>
           <GameShatterLives lives={lives} maxLives={3} dark compact />
         </div>
@@ -1253,21 +1231,7 @@ const VintageLandlineBroadcastGame: React.FC<{
   const targetCode = activeMission.code;
   const expectedNextDigit = targetCode[enteredDigits.length] || '';
 
-  // Countdown timer per active mission
-  useEffect(() => {
-    if (!started || allHeard || failedReason || connectedIdx !== null) return;
-    const id = window.setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          setFailedReason('time');
-          sound.playError();
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, allHeard, failedReason, connectedIdx]);
+  // Untimed classic mode: no countdown timer
 
   const getPointerAngleDeg = (clientX: number, clientY: number): number => {
     const svg = dialSvgRef.current;
@@ -1514,14 +1478,8 @@ const VintageLandlineBroadcastGame: React.FC<{
           <GameShatterLives lives={hearts} maxLives={3} dark compact />
         </div>
         <div className="flex items-center gap-2">
-          <span
-            className={`text-xs font-extrabold tabular-nums px-2.5 py-0.5 rounded-lg ${
-              timeLeft <= 10 && !allHeard
-                ? 'bg-rose-600 text-white animate-pulse'
-                : 'bg-amber-400/20 text-amber-200 border border-amber-400/35'
-            }`}
-          >
-            ⏱️ {allHeard ? '✅' : `${timeLeft}s`}
+          <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">
+            {allHeard ? '✅ പൂർത്തിയായി' : '∞ സമയപരിധി ഇല്ല'}
           </span>
         </div>
       </div>
@@ -2026,21 +1984,7 @@ const GlobalFlightBeaconGame: React.FC<{
     setStatusMsg('🛰️ ആകാശത്ത് തൊട്ട്/വലിച്ചിട്ട് ലൈറ്റ് ബീം ഉന്നം വെക്കൂ — കാർമേഘങ്ങളെ (⛈️) ഒഴിവാക്കി 3 ആഗോള ബീക്കണുകളും പ്രകാശിപ്പിക്കൂ!');
   };
 
-  // Countdown timer
-  useEffect(() => {
-    if (!started || allVisited || failed || activeArt) return;
-    const id = window.setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          sound.playError();
-          setFailReason('⏱️ പ്രകാശ സിഗ്നൽ സമയം കഴിഞ്ഞു! 45 സെക്കൻഡിനുള്ളിൽ 3 ആഗോള ബീക്കണുകളും തെളിയിക്കണം.');
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, allVisited, failed, activeArt]);
+  // Untimed classic mode: no countdown timer
 
   // 60fps animation loop for orbiting beacons, patrolling storm clouds, and light-beam pulse collision
   useEffect(() => {
@@ -2187,14 +2131,8 @@ const GlobalFlightBeaconGame: React.FC<{
           <span className="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-extrabold tabular-nums">
             🌟 {localLitIds.length}/{artifacts.length}
           </span>
-          <span
-            className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${
-              timeLeft <= 8 && started && !allVisited
-                ? 'bg-rose-600 text-white animate-pulse'
-                : 'bg-sky-500/20 text-sky-200'
-            }`}
-          >
-            ⏱️ {timeLeft}s
+          <span className="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-200">
+            ∞ സമയപരിധി ഇല്ല
           </span>
         </div>
         <div className="flex items-center gap-1.5">

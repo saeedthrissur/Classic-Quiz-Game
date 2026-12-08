@@ -480,21 +480,7 @@ export const ScratchCleanBoardGame: React.FC<HandsOnGameProps> = ({
   const [tick, setTick] = useState(0);
   const [alertText, setAlertText] = useState<string>('☁️ ചോക്ക് പൊടി മാത്രം തൊട്ട് തുടയ്ക്കൂ! 💧 നനഞ്ഞ സ്വർണ്ണ മഷിയിൽ തൊടരുത്!');
 
-  useEffect(() => {
-    if (!started || won || failed) return;
-    const id = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          setFailed(true);
-          setFailReason('മദ്രസ ബെൽ അടിച്ചു! 22 സെക്കൻഡിനുള്ളിൽ ബോർഡിലെ 6 പൊടിപ്പാടുകളും തുടയ്ക്കണം.');
-          sound.playError();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, won, failed]);
+  // Untimed classic mode: no countdown timer
 
   useEffect(() => {
     if (won || failed) return;
@@ -557,7 +543,7 @@ export const ScratchCleanBoardGame: React.FC<HandsOnGameProps> = ({
         subtitle={subtitle}
         done={won}
         lives={shields}
-        progressText={`🧽 ${wipedIds.length}/${DUST_SPOTS.length} · ⏱️ ${timeLeft}s`}
+        progressText={`🧽 ${wipedIds.length}/${DUST_SPOTS.length}`}
         logos={[
           { src: OFFICIAL_WING_LOGOS.skimvb.src, alt: OFFICIAL_WING_LOGOS.skimvb.label },
           { src: OFFICIAL_WING_LOGOS.snec.src, alt: OFFICIAL_WING_LOGOS.snec.label },
@@ -749,21 +735,7 @@ export const PaintRollerGame: React.FC<HandsOnGameProps> = ({
 
   const paintedCount = Object.keys(paintedParts).length;
 
-  useEffect(() => {
-    if (!started || won || failed) return;
-    const id = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          setFailed(true);
-          setFailNote('ഉദ്ഘാടന സമയം കഴിഞ്ഞു! 30 സെക്കൻഡിനുള്ളിൽ 6 കമാന ഭാഗങ്ങളും ഭംഗിയായി പെയിന്റ് ചെയ്യണം.');
-          sound.playError();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, won, failed]);
+  // Untimed classic mode: no countdown timer
 
   const completeArch = () => {
     if (!won) {
@@ -828,7 +800,7 @@ export const PaintRollerGame: React.FC<HandsOnGameProps> = ({
           subtitle={subtitle}
           done={won}
           lives={shields}
-          progressText={`${paintedCount}/6 · ⏱️ ${timeLeft}s`}
+          progressText={`${paintedCount}/6`}
         />
       )}
 
@@ -840,12 +812,7 @@ export const PaintRollerGame: React.FC<HandsOnGameProps> = ({
         </span>
         <div className="flex items-center gap-1.5">
           {isFullscreen && (
-            <>
-              <GameShatterLives lives={shields} maxLives={3} dark={false} compact />
-              <span className="px-2 py-0.5 rounded-lg bg-white border border-emerald-200 text-[11px] tabular-nums">
-                ⏱️ {timeLeft}s
-              </span>
-            </>
+            <GameShatterLives lives={shields} maxLives={3} dark={false} compact />
           )}
           <button
             type="button"
@@ -1167,20 +1134,7 @@ export const MasjidCleanSweepGame: React.FC<HandsOnGameProps> = ({
   const [started, setStarted] = useState(false);
   const [timeLeft, setTimeLeft] = useState(18);
 
-  useEffect(() => {
-    if (!started || won || failed) return;
-    const id = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          setFailed(true);
-          sound.playError();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, won, failed]);
+  // Untimed classic mode: no countdown timer
 
   const sweepItem = (id: string) => {
     sound.unlockAudio();
@@ -1215,7 +1169,7 @@ export const MasjidCleanSweepGame: React.FC<HandsOnGameProps> = ({
         title={title}
         subtitle={subtitle}
         done={won}
-        progressText={`🧹 ${cleaned.length}/${COURTYARD_LITTER.length} · ⏱️ ${timeLeft}s`}
+        progressText={`🧹 ${cleaned.length}/${COURTYARD_LITTER.length}`}
       />
 
       <div className="relative rounded-2xl border-2 border-emerald-300 bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50 min-h-[245px] overflow-hidden p-3 select-none">
@@ -1810,20 +1764,7 @@ export const FoodPackDeliverGame: React.FC<HandsOnGameProps> = ({
   const [started, setStarted] = useState(false);
   const [timeLeft, setTimeLeft] = useState(24);
 
-  useEffect(() => {
-    if (!started || won || failed) return;
-    const id = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          setFailed(true);
-          sound.playError();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, won, failed]);
+  // Untimed classic mode: no countdown timer
 
   const addFoodToBox = (id: string) => {
     sound.unlockAudio();
@@ -1870,7 +1811,7 @@ export const FoodPackDeliverGame: React.FC<HandsOnGameProps> = ({
         title={title}
         subtitle={subtitle}
         done={won}
-        progressText={`🍱 ${deliveredKits}/3 · ⏱️ ${timeLeft}s`}
+        progressText={`🍱 ${deliveredKits}/3`}
       />
 
       <div className="grid grid-cols-3 gap-2.5 items-center rounded-2xl border-2 border-amber-200 bg-gradient-to-r from-amber-50 via-white to-emerald-50 p-3 select-none">
@@ -2558,21 +2499,7 @@ export const TrophyGiftPackGame: React.FC<HandsOnGameProps> = ({
   );
 
   const won = doneIds.length === 3 && cardRevealed && claimedWin;
-  const failed = (lives <= 0 || timeLeft <= 0) && !cardRevealed && !won;
-
-  useEffect(() => {
-    if (!started || stagePaused || cardRevealed || won || failed) return;
-    const id = window.setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          sound.playError();
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, stagePaused, cardRevealed, won, failed]);
+  const failed = lives <= 0 && !cardRevealed && !won;
 
   const snapTask = (itemId: string | null, slotId: string) => {
     sound.unlockAudio();
@@ -2650,7 +2577,7 @@ export const TrophyGiftPackGame: React.FC<HandsOnGameProps> = ({
         subtitle={subtitle}
         done={cardRevealed}
         lives={lives}
-        progressText={`⏱️ ${timeLeft}s · ${doneIds.length + (cardRevealed ? 1 : 0)}/4`}
+        progressText={`${doneIds.length + (cardRevealed ? 1 : 0)}/4`}
         logos={[
           { src: OFFICIAL_WING_LOGOS.albirr_preschool.src, alt: OFFICIAL_WING_LOGOS.albirr_preschool.label },
           { src: OFFICIAL_WING_LOGOS.skimvb.src, alt: OFFICIAL_WING_LOGOS.skimvb.label },
@@ -2757,7 +2684,7 @@ export const TrophyGiftPackGame: React.FC<HandsOnGameProps> = ({
 
       {failed && (
         <FailOverlay
-          headline={timeLeft <= 0 ? '⏱️ സമയം തീർന്നു! പരാജയപ്പെട്ടു' : '💥 3 കവചങ്ങളും തകർന്നു! സമ്മാന ഒരുക്കം പരാജയപ്പെട്ടു'}
+          headline="💥 3 കവചങ്ങളും തകർന്നു! സമ്മാന ഒരുക്കം പരാജയപ്പെട്ടു"
           note="വേണ്ടാത്ത സാധനങ്ങൾ (🗑️, 🧷) തൊടാതെയും ശരിയായ സമ്മാനത്തിൽ കൃത്യമായ സാധനം വെച്ചും സമയത്തിനുള്ളിൽ പൂർത്തിയാക്കൂ!"
           onRetry={reset}
         />

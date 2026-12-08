@@ -172,7 +172,6 @@ export const LevelBossChallengeModal: React.FC<{
   const { markBossLevelComplete } = useEcosystem();
   const [qIdx, setQIdx] = useState(0);
   const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(45);
   const [phase, setPhase] = useState<'ready' | 'playing' | 'won' | 'failed'>('ready');
 
   const boss = level ? LEVEL_BOSS_POOLS[level] ?? LEVEL_BOSS_POOLS[1] : null;
@@ -181,21 +180,9 @@ export const LevelBossChallengeModal: React.FC<{
     if (level) {
       setQIdx(0);
       setScore(0);
-      setTimeLeft(45);
       setPhase('ready');
     }
   }, [level]);
-
-  useEffect(() => {
-    if (phase !== 'playing') return;
-    if (timeLeft <= 0) {
-      sound.playError();
-      setPhase('failed');
-      return;
-    }
-    const id = window.setInterval(() => setTimeLeft((t) => t - 1), 1000);
-    return () => window.clearInterval(id);
-  }, [phase, timeLeft]);
 
   if (!level || !boss) return null;
 
@@ -234,7 +221,7 @@ export const LevelBossChallengeModal: React.FC<{
       <div className="max-w-lg w-full my-auto rounded-3xl border-2 border-amber-400 bg-white shadow-2xl overflow-hidden">
         <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-slate-900 px-5 py-4 text-white border-b-4 border-amber-400 flex items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] font-black text-amber-300">⏱️ 45 സെക്കൻഡ് · 5 ചോദ്യങ്ങൾ</p>
+            <p className="text-[11px] font-black text-amber-300">👑 5 ചോദ്യങ്ങൾ · സമയപരിധി ഇല്ല</p>
             <h3 className="text-sm sm:text-base font-black">{boss.titleMl}</h3>
           </div>
           <button
@@ -252,10 +239,10 @@ export const LevelBossChallengeModal: React.FC<{
             <div className="text-center space-y-3">
               <Crown className="w-11 h-11 text-amber-500 mx-auto" />
               <p className="text-sm font-black text-slate-900">
-                45 സെക്കൻഡിനുള്ളിൽ 5 ചോദ്യങ്ങളിൽ കുറഞ്ഞത് 4 എണ്ണം ശരിയാക്കൂ!
+                5 ചോദ്യങ്ങളിൽ കുറഞ്ഞത് 4 എണ്ണം ശരിയാക്കൂ! (ടൈം ലിമിറ്റ് ഇല്ല)
               </p>
               <p className="text-xs font-bold text-slate-600">
-                വിജയിച്ചാൽ: +40 വെള്ളി, +15 സ്വർണ്ണം, +1 വജ്രം &amp; ലെവൽ ബോസ് കിരീടം!
+                വിജയിച്ചാൽ ലെവൽ ബോസ് കിരീടവും ബോണസ് XP-യും സ്വന്തമാക്കാം!
               </p>
               <button
                 type="button"
@@ -275,12 +262,8 @@ export const LevelBossChallengeModal: React.FC<{
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-black">
                 <span className="text-emerald-800">ചോദ്യം {qIdx + 1} / 5 · സ്കോർ: {score}</span>
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg tabular-nums ${
-                    timeLeft <= 12 ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-950'
-                  }`}
-                >
-                  <Clock className="w-3.5 h-3.5" /> {timeLeft}s
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800">
+                  <Sparkles className="w-3.5 h-3.5" /> സമയപരിധി ഇല്ല
                 </span>
               </div>
               <p className="text-sm font-black text-slate-900 leading-snug">{currentQ.q}</p>
@@ -303,10 +286,10 @@ export const LevelBossChallengeModal: React.FC<{
             <div className="text-center space-y-3">
               <Trophy className="w-11 h-11 text-amber-500 mx-auto" />
               <h4 className="text-lg font-black text-emerald-950">
-                🏆 ബോസ് ചാലഞ്ച് വിജയിച്ചു! ({score}/5 · ബാക്കി {timeLeft}s)
+                🏆 ബോസ് ചാലഞ്ച് വിജയിച്ചു! ({score}/5)
               </h4>
               <p className="text-xs font-bold text-emerald-800">
-                +40 വെള്ളി, +15 സ്വർണ്ണം, +1 വജ്രം വാലറ്റിൽ ചേർത്തു!
+                അഭിനന്ദനങ്ങൾ! ഘട്ടം {level} ബോസ് കിരീടം നേടി!
               </p>
               <button
                 type="button"
@@ -321,14 +304,13 @@ export const LevelBossChallengeModal: React.FC<{
           {phase === 'failed' && (
             <div className="text-center space-y-3">
               <p className="text-base font-black text-rose-900">
-                ⏱️ സമയം തീർന്നു അല്ലെങ്കിൽ സ്കോർ കുറവാണ് ({score}/5). കുറഞ്ഞത് 4/5 വേണം!
+                സ്കോർ {score}/5 ആണ്. വിജയിക്കാൻ കുറഞ്ഞത് 4/5 വേണം — നമുക്ക് ഒന്നുകൂടി ശ്രമിക്കാം!
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setQIdx(0);
                   setScore(0);
-                  setTimeLeft(45);
                   setPhase('playing');
                 }}
                 className="w-full min-h-[44px] rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer"
@@ -348,108 +330,9 @@ export const LevelBossChallengeModal: React.FC<{
 export const SmartCooldownGateModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
-}> = ({ isOpen, onClose }) => {
-  const { state, skipCooldown } = useEcosystem();
-  const [now, setNow] = useState(() => Date.now());
-  const [msg, setMsg] = useState<string | null>(null);
+}> = () => null;
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [isOpen]);
-
-  const remainingMs = Math.max(0, state.progression.cooldownUntil - now);
-  if (!isOpen || remainingMs <= 0) return null;
-
-  const mins = Math.floor(remainingMs / 60000);
-  const secs = Math.floor((remainingMs % 60000) / 1000);
-
-  return (
-    <div
-      className="fixed inset-0 z-[112] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain"
-      role="dialog"
-      aria-modal="true"
-      aria-label="പഠന വിശ്രമം"
-    >
-      <div className="max-w-md w-full my-auto rounded-3xl border-2 border-amber-400 bg-white shadow-2xl p-5 text-center space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-black text-emerald-800">🌿 സ്മാർട്ട് പഠന വിശ്രമം</span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="അടയ്ക്കുക"
-            className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <Clock className="w-10 h-10 text-amber-500 mx-auto" />
-        <div className="space-y-1">
-          <h3 className="text-lg font-black text-slate-900">
-            തുടർച്ചയായി 5 പാഠങ്ങൾ പൂർത്തിയാക്കി!
-          </h3>
-          <p className="text-xs font-semibold text-slate-600 leading-relaxed">
-            പഠിച്ച കാര്യങ്ങൾ മനസ്സിൽ ഉറയ്ക്കാൻ ചെറിയൊരു വിശ്രമം എടുക്കാം — അല്ലെങ്കിൽ സ്വർണ്ണ/വജ്രം ഉപയോഗിച്ച് ഇപ്പോൾ തന്നെ തുടരാം!
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 py-3">
-          <p className="text-[11px] font-bold text-emerald-800">ബാക്കി സമയം</p>
-          <p className="text-2xl font-black font-mono text-emerald-950 tabular-nums">
-            {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
-          </p>
-        </div>
-
-        {msg && <p className="text-xs font-extrabold text-rose-700">{msg}</p>}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              const res = skipCooldown('gold');
-              if (res.ok) {
-                sound.playUnlock();
-                onClose();
-              } else {
-                sound.playError();
-                setMsg(res.message);
-              }
-            }}
-            className="min-h-[46px] px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <GoldCoinSvg className="w-4 h-4 shrink-0" />
-            <span>
-              {ANTI_INFLATION_CAPS.COOLDOWN_SKIP_GOLD} സ്വർണ്ണം (കയ്യിലുള്ളത്: {state.wallet.gold})
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const res = skipCooldown('diamond');
-              if (res.ok) {
-                sound.playUnlock();
-                onClose();
-              } else {
-                sound.playError();
-                setMsg(res.message);
-              }
-            }}
-            className="min-h-[46px] px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <DiamondGemSvg className="w-4 h-4 shrink-0" />
-            <span>
-              {ANTI_INFLATION_CAPS.COOLDOWN_SKIP_DIAMOND} വജ്രം (കയ്യിലുള്ളത്: {state.wallet.diamond})
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// ==================== 62/62 GRAND FINALE UNLOCKS VAULT ====================
+// ==================== GRAND FINALE & RAPID QUIZ VAULT ====================
 
 export const GrandFinaleVaultModal: React.FC<{
   isOpen: boolean;
@@ -458,9 +341,9 @@ export const GrandFinaleVaultModal: React.FC<{
   rank: string;
   completedCount: number;
   devUnlocked?: boolean;
-}> = ({ isOpen, onClose, xp, rank, completedCount, devUnlocked = false }) => {
+}> = ({ isOpen, onClose, xp, rank, completedCount }) => {
   const { state, ledgerHead } = useEcosystem();
-  const [tab, setTab] = useState<'status_card' | 'pocket_vault' | 'rapid_quiz'>('status_card');
+  const [tab, setTab] = useState<'status_card' | 'pocket_vault' | 'rapid_quiz'>('rapid_quiz');
   const [search, setSearch] = useState('');
   const [statusExported, setStatusExported] = useState(false);
 
@@ -473,7 +356,7 @@ export const GrandFinaleVaultModal: React.FC<{
 
   if (!isOpen) return null;
 
-  const unlocked = devUnlocked || completedCount >= ALL_LESSONS.length;
+  const unlocked = true;
   const filteredLessons = ALL_LESSONS.filter((l) => {
     const q = search.trim().toLowerCase();
     if (!q) return true;

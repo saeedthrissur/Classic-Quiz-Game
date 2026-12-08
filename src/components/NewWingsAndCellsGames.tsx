@@ -94,20 +94,7 @@ const StrategyMatrixEngine: React.FC<{
     setLastLink(null);
   };
 
-  useEffect(() => {
-    if (!started || won || failed) return;
-    const t = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          sound.playError();
-          setFailReason(`സമയം കഴിഞ്ഞു! ${timeLimitSec} സെക്കൻഡിനുള്ളിൽ എല്ലാ കേസുകളും കൃത്യമായി പരിഹരിക്കണം.`);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(t);
-  }, [started, won, failed, timeLimitSec]);
+  // Untimed classic mode: no countdown timer
 
   const handleSelect = (choice: ChoiceCard) => {
     sound.unlockAudio();
@@ -159,14 +146,8 @@ const StrategyMatrixEngine: React.FC<{
               <span className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${accentBadgeCls}`}>
                 {won ? cases.length : idx}/{cases.length}
               </span>
-              <span
-                className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${
-                  timeLeft <= 10 && started && !won
-                    ? 'bg-rose-600 text-white animate-pulse'
-                    : 'bg-slate-800 text-white'
-                }`}
-              >
-                ⏱️ {timeLeft}s
+              <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-200 text-xs font-extrabold">
+                ∞ സമയപരിധി ഇല്ല
               </span>
             </div>
             <div className="flex items-center gap-1.5">

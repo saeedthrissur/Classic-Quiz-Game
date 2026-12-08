@@ -577,11 +577,7 @@ export const Level3Organizer: React.FC<Level3OrganizerProps> = ({
   const activeL3Idx = l3Tabs.findIndex((t) => t.id === activeTab);
   const isLastL3Tab = activeL3Idx === l3Tabs.length - 1;
   const currentL3LessonId = `l3_${activeTab}`;
-  const l3StepUnlocked =
-    devUnlocked ||
-    isCompleted ||
-    completedLessonIds.includes(currentL3LessonId) ||
-    Boolean(quizAnswers[currentL3LessonId]);
+  const l3StepUnlocked = true;
 
   const handleAdvanceL3Tab = () => {
     onMarkLessonCompleted?.(currentL3LessonId);

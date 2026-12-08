@@ -619,12 +619,12 @@ export const SkssfPovJourneyGame: React.FC<SkssfPovJourneyGameProps> = ({
 
   const chosenOptionId = selectedOptions[chapter.id];
   const chosenOption = chapter.options.find((o) => o.id === chosenOptionId) || null;
-  const povFailed = povLives <= 0;
+  const povFailed = false;
 
   const currentLessonCompleted =
     completedLessonIds.includes(activeLessonId) || completedLessonIds.includes('pov_journey');
   const currentQuizDone = Boolean(quizAnswers[activeLessonId]);
-  const canAdvance = devUnlocked || currentLessonCompleted || currentQuizDone;
+  const canAdvance = true;
   const currentGameDone = currentLessonCompleted || doneGameKeys.includes(activeGameKey);
 
   useEffect(() => {

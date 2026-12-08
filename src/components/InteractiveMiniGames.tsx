@@ -1010,21 +1010,7 @@ export const MadrasaBoardActivity: React.FC<{
     setDoneNotified(false);
   };
 
-  useEffect(() => {
-    if (!started || allDone || failed || stagePaused) return;
-    const id = window.setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          sound.playError();
-          setFailReason('⏱️ ക്ലാസ്സ് ബെൽ അടിച്ചു! 30 സെക്കൻഡിനുള്ളിൽ 4 മൈൽസ്റ്റോണുകളും ബോർഡിൽ പതിക്കാം — വീണ്ടും ശ്രമിക്കൂ!');
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, allDone, failed, stagePaused]);
+  // Untimed classic mode: no countdown timer
 
   const loseShield = (reasonMsg: string) => {
     sound.playError();
@@ -1119,14 +1105,8 @@ export const MadrasaBoardActivity: React.FC<{
             <span className="px-2.5 py-1 rounded-lg bg-emerald-900 text-amber-200 text-xs font-black tabular-nums">
               ✨ {count}/4
             </span>
-            <span
-              className={`px-2 py-1 rounded-lg text-xs font-extrabold tabular-nums ${
-                timeLeft <= 8 && started && !allDone
-                  ? 'bg-rose-600 text-white animate-pulse'
-                  : 'bg-white border border-slate-200 text-slate-800'
-              }`}
-            >
-              ⏱️ {timeLeft}s
+            <span className="px-2 py-1 rounded-lg bg-white border border-slate-200 text-emerald-800 text-xs font-extrabold">
+              ∞ സമയപരിധി ഇല്ല
             </span>
           </div>
           <div className="flex items-center gap-1.5">

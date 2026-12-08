@@ -532,7 +532,7 @@ export const Level1Story: React.FC<Level1StoryProps> = ({
 
   const skjuBuilt = skjuSlots.canton && skjuSlots.mosque && skjuSlots.green;
   const skssfBuilt = skssfSlots.canton && skssfSlots.mosque && skssfSlots.green;
-  const flagFailed = flagMistakes >= 3 && !(skjuBuilt && skssfBuilt);
+  const flagFailed = false;
 
   const cosmicQuizDone = Boolean(quizAnswers.l1_cosmic);
   const rootsQuizDone = Boolean(quizAnswers.l1_roots);
@@ -543,7 +543,7 @@ export const Level1Story: React.FC<Level1StoryProps> = ({
 
   const currentQuizDone = Boolean(quizAnswers[activeLessonId]);
   const currentLessonSaved = isCompleted || completedLessonIds.includes(activeLessonId);
-  const canAdvanceCurrent = devUnlocked || currentLessonSaved || currentQuizDone;
+  const canAdvanceCurrent = true;
 
   useEffect(() => {
     setPhase(normalizeL1Tab(initialTab));

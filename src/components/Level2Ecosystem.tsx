@@ -786,11 +786,7 @@ export const Level2Ecosystem: React.FC<Level2EcosystemProps> = ({
   ];
   const activeTabIdx = l2Tabs.findIndex((t) => t.id === activeTab);
   const isLastL2Tab = activeTabIdx === l2Tabs.length - 1;
-  const currentTabDone =
-    devUnlocked ||
-    isCompleted ||
-    completedLessonIds.includes(`l2_${activeTab}`) ||
-    Boolean(quizAnswers[`l2_${activeTab}`]);
+  const currentTabDone = true;
 
   const handleAdvanceL2Tab = () => {
     onMarkLessonCompleted?.(`l2_${activeTab}`);

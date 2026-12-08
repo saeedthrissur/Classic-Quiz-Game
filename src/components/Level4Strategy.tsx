@@ -564,13 +564,7 @@ export const Level4Strategy: React.FC<Level4StrategyProps> = ({
   const activeL4Idx = l4Tabs.findIndex((t) => t.id === activeTab);
   const nextL4Tab = activeL4Idx < l4Tabs.length - 1 ? l4Tabs[activeL4Idx + 1] : undefined;
   const currentL4LessonId = `l4_${activeTab}`;
-  const l4StepUnlocked =
-    activeTab === 'certificate'
-      ? true
-      : devUnlocked ||
-        isCompleted ||
-        completedLessonIds.includes(currentL4LessonId) ||
-        Boolean(quizAnswers[currentL4LessonId]);
+  const l4StepUnlocked = true;
 
   const handleAdvanceL4Tab = () => {
     if (!nextL4Tab) return;
@@ -1898,25 +1892,27 @@ export const Level4Strategy: React.FC<Level4StrategyProps> = ({
                 heading="🔗 വിദ്യാർത്ഥികൾക്ക് നേരിട്ട് ഉപയോഗിക്കാവുന്ന ഔദ്യോഗിക വിദ്യാഭ്യാസ പോർട്ടലുകൾ"
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {OFFICIAL_PDF_GUIDES.map((pdf) => (
-                  <a
-                    key={pdf.id}
-                    href={pdf.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3 rounded-xl bg-white border-2 border-emerald-200 hover:border-emerald-500 flex items-center justify-between gap-2 transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-emerald-950 truncate">📄 {pdf.title}</p>
-                      <p className="text-[11px] font-semibold text-slate-600">{pdf.pagesLabel} · തുറന്ന് വായിക്കാം</p>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-extrabold shrink-0">
-                      തുറക്കാം
-                    </span>
-                  </a>
-                ))}
-              </div>
+              {OFFICIAL_PDF_GUIDES.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {OFFICIAL_PDF_GUIDES.map((pdf) => (
+                    <a
+                      key={pdf.id}
+                      href={pdf.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-3 rounded-xl bg-white border-2 border-emerald-200 hover:border-emerald-500 flex items-center justify-between gap-2 transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-emerald-950 truncate">📄 {pdf.title}</p>
+                        <p className="text-[11px] font-semibold text-slate-600">{pdf.pagesLabel} · തുറന്ന് വായിക്കാം</p>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-extrabold shrink-0">
+                        തുറക്കാം
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </CollapsibleLessonDrawer>
         </div>
@@ -2584,156 +2580,91 @@ export const Level4Strategy: React.FC<Level4StrategyProps> = ({
           onNextLesson={nextL4Tab ? handleAdvanceL4Tab : undefined}
           nextLessonLabel={
             nextL4Tab?.id === 'certificate'
-              ? unseenLessons.length === 0 || devUnlocked
-                ? 'സാക്ഷ്യപത്രം നേടാം 🏆'
-                : 'സാക്ഷ്യപത്ര നില കാണാം 🔒'
+              ? 'സാക്ഷ്യപത്രം നേടാം 🏆'
               : 'അടുത്ത പാഠം ➡️'
           }
         />
       )}
 
-      {/* TAB 23: STRICT CERTIFICATE STUDIO */}
+      {/* TAB 23: CLASSIC CERTIFICATE STUDIO */}
       {activeTab === 'certificate' && (
         <div className="relative space-y-4">
           <GlitterBurstOverlay triggerKey={glitterKey} label={glitterMsg} />
 
-          {!devUnlocked && unseenLessons.length > 0 ? (
-            <div className="rounded-3xl border-2 border-amber-300 bg-white overflow-hidden shadow-sm">
-              <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 px-5 py-4 text-white border-b-4 border-amber-400">
-                <p className="text-xs font-extrabold text-amber-300">
-                  🔒 സാക്ഷ്യപത്രം ലോക്കാണ് · കർശന പഠന നിയമം
-                </p>
-                <h3 className="text-base sm:text-xl font-black mt-1">
-                  സാക്ഷ്യപത്രം നേടാൻ എല്ലാ {ALL_LESSONS.length} പാഠങ്ങളും കളിച്ച് പൂർത്തിയാക്കണം!
-                </h3>
-                <p className="text-xs sm:text-sm text-emerald-100 mt-1">
-                  ഡയറക്ട് ലിങ്ക് വഴി അവസാന പാഠത്തിൽ എത്തിയാലും, {ALL_LESSONS.length} പാഠങ്ങളും യഥാർത്ഥത്തിൽ പൂർത്തിയാക്കുന്നവർക്കാണ് ആദർശ വിജ്ഞാന പ്രതിഭ പ്രശംസാപത്രം അൺലോക്ക് ആകുക.
-                </p>
+          {unseenLessons.length > 0 && (
+            <div className="rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-sm font-bold text-amber-950">
+                📚 പൂർത്തിയാക്കിയ പാഠങ്ങൾ:{' '}
+                <span className="font-black tabular-nums">
+                  {ALL_LESSONS.length - unseenLessons.length} / {ALL_LESSONS.length}
+                </span>{' '}
+                (ബാക്കിയുള്ളവ എപ്പോൾ വേണമെങ്കിലും കളിക്കാം)
               </div>
-
-              <div className="p-5 space-y-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs sm:text-sm font-extrabold text-emerald-950 tabular-nums">
-                    <span>
-                      പൂർത്തിയാക്കിയ പാഠങ്ങൾ: {ALL_LESSONS.length - unseenLessons.length} / {ALL_LESSONS.length}
-                    </span>
-                    <span className="text-amber-700">ബാക്കി: {unseenLessons.length}</span>
-                  </div>
-                  <div className="w-full h-3 rounded-full bg-slate-100 overflow-hidden border border-slate-200">
-                    <div
-                      style={{
-                        width: `${Math.round(
-                          ((ALL_LESSONS.length - unseenLessons.length) / ALL_LESSONS.length) * 100
-                        )}%`,
-                      }}
-                      className="h-full bg-gradient-to-r from-emerald-600 to-amber-400 transition-all duration-300"
-                    />
-                  </div>
-                </div>
-
-                {onJumpToLesson && unseenLessons[0] && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.unlockAudio();
-                      sound.playClick();
-                      onJumpToLesson(unseenLessons[0].id);
-                    }}
-                    className="w-full min-h-[48px] px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm sm:text-base shadow-sm border-b-4 border-emerald-950 flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
-                  >
-                    <span>
-                      {unseenLessons[0].emoji} അടുത്ത പാഠം മുതൽ തുടരാം: {unseenLessons[0].title} →
-                    </span>
-                  </button>
-                )}
-
-                <div className="rounded-2xl bg-amber-50/70 border border-amber-200 p-3.5 space-y-2">
-                  <p className="text-xs font-extrabold text-amber-950">
-                    📌 ഇനി പൂർത്തിയാക്കാനുള്ള പാഠങ്ങൾ ({unseenLessons.length}):
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
-                    {unseenLessons.slice(0, 12).map((lesson) => (
-                      <span
-                        key={lesson.id}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-amber-200 text-[11px] font-bold text-slate-800"
-                      >
-                        <span>{lesson.emoji}</span>
-                        <span>{lesson.title}</span>
-                      </span>
-                    ))}
-                    {unseenLessons.length > 12 && (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-amber-100 text-[11px] font-extrabold text-amber-950">
-                        + {unseenLessons.length - 12} പാഠങ്ങൾ കൂടി
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
+              {onJumpToLesson && unseenLessons[0] && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.unlockAudio();
+                    sound.playClick();
+                    onJumpToLesson(unseenLessons[0].id);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer"
+                >
+                  {unseenLessons[0].emoji} {unseenLessons[0].title} →
+                </button>
+              )}
             </div>
-          ) : (
-            <>
-              <CertificateGenerator
-                xp={xp}
-                rank={rank}
-                badges={badges}
-                isPreviewOnly={devUnlocked && unseenLessons.length > 0}
-                completedLessonsCount={ALL_LESSONS.length - unseenLessons.length}
-              />
-
-              <div className="rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-white to-emerald-50 p-5 text-center space-y-1.5">
-                <p className="text-xl" aria-hidden="true">
-                  🏆✨📚
-                </p>
-                <h3 className="text-sm sm:text-base font-extrabold text-emerald-950">
-                  എല്ലാ {ALL_LESSONS.length} പാഠങ്ങളും വിജയകരമായി പൂർത്തിയാക്കി!
-                </h3>
-                <p className="text-xs font-semibold text-slate-600">
-                  നിങ്ങളുടെ ഗ്രാൻഡ് ഫിനാലെ വോൾട്ടും ആശംസാ കാർഡ് സ്റ്റുഡിയോയും ഇപ്പോൾ തുറന്ന് ഉപയോഗിക്കാം.
-                </p>
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
-                  {onOpenGrandFinale && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sound.unlockAudio();
-                        sound.playUnlock();
-                        onOpenGrandFinale();
-                      }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-amber-300 text-xs font-black shadow-xs transition-colors cursor-pointer"
-                    >
-                      <span>🏆 62/62 ഗ്രാൻഡ് ഫിനാലെ വോൾട്ട് തുറക്കാം</span>
-                    </button>
-                  )}
-                  {onOpenGreetingStudio && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sound.unlockAudio();
-                        sound.playPop();
-                        onOpenGreetingStudio();
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-xs transition-colors cursor-pointer"
-                    >
-                      <span>🌙 ആശംസാ &amp; ഗിഫ്റ്റ് കാർഡ് സ്റ്റുഡിയോ</span>
-                    </button>
-                  )}
-                  {onOpenSupport && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sound.unlockAudio();
-                        sound.playClick();
-                        onOpenSupport();
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-amber-300 text-amber-950 text-xs font-extrabold shadow-2xs transition-colors cursor-pointer"
-                    >
-                      <span>🎁 ഒരു ഹദിയ നൽകാം</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </>
           )}
+
+          <CertificateGenerator
+            xp={xp}
+            rank={rank}
+            badges={badges}
+            isPreviewOnly={unseenLessons.length > 0}
+            completedLessonsCount={ALL_LESSONS.length - unseenLessons.length}
+          />
+
+          <div className="rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-white to-emerald-50 p-5 text-center space-y-1.5">
+            <p className="text-xl" aria-hidden="true">
+              🏆✨📚
+            </p>
+            <h3 className="text-sm sm:text-base font-extrabold text-emerald-950">
+              {unseenLessons.length === 0
+                ? `എല്ലാ ${ALL_LESSONS.length} പാഠങ്ങളും വിജയകരമായി പൂർത്തിയാക്കി!`
+                : 'ക്ലാസിക് വിജ്ഞാന പ്രശംസാപത്ര സ്റ്റുഡിയോ'}
+            </h3>
+            <p className="text-xs font-semibold text-slate-600">
+              നിങ്ങളുടെ പേര് ചേർത്ത് സാക്ഷ്യപത്രം ഡൗൺലോഡ് ചെയ്യാനും ഗ്രാൻഡ് ഫിനാലെ ക്വിസ് കളിക്കാനും സാധിക്കും.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
+              {onOpenGrandFinale && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.unlockAudio();
+                    sound.playUnlock();
+                    onOpenGrandFinale();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-amber-300 text-xs font-black shadow-xs transition-colors cursor-pointer"
+                >
+                  <span>🏆 62/62 റാപ്പിഡ് ക്വിസ് &amp; ഫിനാലെ</span>
+                </button>
+              )}
+              {onOpenSupport && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.unlockAudio();
+                    sound.playClick();
+                    onOpenSupport();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-amber-300 text-amber-950 text-xs font-extrabold shadow-2xs transition-colors cursor-pointer"
+                >
+                  <span>🎁 ഒരു ഹദിയ നൽകാം</span>
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

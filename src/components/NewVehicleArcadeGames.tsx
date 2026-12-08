@@ -1282,21 +1282,7 @@ export const TagoreHallPassGateGame: React.FC<{
 
   const failed = Boolean(failReason);
 
-  useEffect(() => {
-    if (!started || done || failed || stagePaused) return;
-    const id = window.setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          sound.playError();
-          setFailReason('⏱️ സമ്മേളന സമയം കഴിഞ്ഞു! 30 സെക്കൻഡിനുള്ളിൽ എല്ലാവരെയും പരിശോധിക്കണം.');
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, done, failed, stagePaused]);
+  // Untimed classic mode: no countdown timer
 
   const current = config.guests[idx];
 
@@ -1342,8 +1328,8 @@ export const TagoreHallPassGateGame: React.FC<{
             <span className="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-extrabold tabular-nums">
               🏛️ {Math.min(idx + (done ? 1 : 0), config.guests.length)}/{config.guests.length}
             </span>
-            <span className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${timeLeft <= 8 ? 'bg-rose-700 text-white animate-pulse' : 'bg-slate-800 text-white'}`}>
-              ⏱️ {timeLeft}s
+            <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-200 text-xs font-extrabold">
+              ∞ സമയപരിധി ഇല്ല
             </span>
           </div>
           <GameShatterLives lives={shields} maxLives={3} compact />
@@ -1491,21 +1477,7 @@ export const TrendCareerCompassGame: React.FC<{
 
   const failed = Boolean(failReason);
 
-  useEffect(() => {
-    if (!started || done || failed || stagePaused) return;
-    const id = window.setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          sound.playError();
-          setFailReason('⏱️ കരിയർ ക്യാമ്പ് ബെൽ അടിച്ചു! 35 സെക്കൻഡിനുള്ളിൽ എല്ലാ വിദ്യാർത്ഥികൾക്കും വഴികാട്ടണം.');
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, done, failed, stagePaused]);
+  // Untimed classic mode: no countdown timer
 
   const student = config.students[idx];
 
@@ -1554,8 +1526,8 @@ export const TrendCareerCompassGame: React.FC<{
             <span className="px-2 py-0.5 rounded-lg bg-indigo-500/25 text-indigo-200 text-xs font-extrabold tabular-nums">
               🎓 {Math.min(idx + (done ? 1 : 0), config.students.length)}/{config.students.length}
             </span>
-            <span className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${timeLeft <= 8 ? 'bg-rose-700 text-white animate-pulse' : 'bg-slate-800 text-white'}`}>
-              ⏱️ {timeLeft}s
+            <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-200 text-xs font-extrabold">
+              ∞ സമയപരിധി ഇല്ല
             </span>
           </div>
           <GameShatterLives lives={shields} maxLives={3} compact />
@@ -1687,21 +1659,7 @@ export const GreenCampusSortGame: React.FC<{
 
   const failed = Boolean(failReason);
 
-  useEffect(() => {
-    if (!started || done || failed || stagePaused) return;
-    const id = window.setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          sound.playError();
-          setFailReason('⏱️ സമയം കഴിഞ്ഞു! ക്യാമ്പസ് ഗ്രീൻ പ്രോട്ടോക്കോൾ വേഗത്തിൽ പൂർത്തിയാക്കണം.');
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, done, failed, stagePaused]);
+  // Untimed classic mode: no countdown timer
 
   const current = config.items[idx];
 
@@ -1749,8 +1707,8 @@ export const GreenCampusSortGame: React.FC<{
             <span className="px-2 py-0.5 rounded-lg bg-emerald-500/25 text-emerald-200 text-xs font-extrabold tabular-nums">
               ♻️ {Math.min(idx + (done ? 1 : 0), config.items.length)}/{config.items.length}
             </span>
-            <span className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${timeLeft <= 7 ? 'bg-rose-700 text-white animate-pulse' : 'bg-slate-800 text-white'}`}>
-              ⏱️ {timeLeft}s
+            <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-200 text-xs font-extrabold">
+              ∞ സമയപരിധി ഇല്ല
             </span>
           </div>
           <GameShatterLives lives={shields} maxLives={3} compact />
@@ -1888,21 +1846,7 @@ export const OrganetChainGame: React.FC<{
 
   const failed = Boolean(failReason);
 
-  useEffect(() => {
-    if (!started || done || failed || stagePaused) return;
-    const id = window.setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          sound.playError();
-          setFailReason('⏱️ സമയം കഴിഞ്ഞു! 15 → 19 → 21 → 25 → 31 ക്രമത്തിൽ വേഗം ബന്ധിപ്പിക്കണം.');
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, done, failed, stagePaused]);
+  // Untimed classic mode: no countdown timer
 
   // Deterministic shuffled display of real nodes + decoys
   const options = [
@@ -1962,8 +1906,8 @@ export const OrganetChainGame: React.FC<{
             <span className="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-200 text-xs font-extrabold tabular-nums">
               🔗 {step}/{config.nodes.length}
             </span>
-            <span className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${timeLeft <= 7 ? 'bg-rose-700 text-white animate-pulse' : 'bg-slate-800 text-white'}`}>
-              ⏱️ {timeLeft}s
+            <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-200 text-xs font-extrabold">
+              ∞ സമയപരിധി ഇല്ല
             </span>
           </div>
           <GameShatterLives lives={shields} maxLives={3} compact />
@@ -2118,21 +2062,7 @@ export const SargalayamSpotlightGame: React.FC<{
 
   const failed = Boolean(failReason);
 
-  useEffect(() => {
-    if (!started || done || failed || stagePaused) return;
-    const id = window.setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          sound.playError();
-          setFailReason('⏱️ കലോത്സവ സമയം കഴിഞ്ഞു! വേദികൾ വേഗത്തിൽ ക്രമീകരിക്കണം.');
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [started, done, failed, stagePaused]);
+  // Untimed classic mode: no countdown timer
 
   const act = config.acts[idx];
 
@@ -2180,8 +2110,8 @@ export const SargalayamSpotlightGame: React.FC<{
             <span className="px-2 py-0.5 rounded-lg bg-fuchsia-500/25 text-fuchsia-200 text-xs font-extrabold tabular-nums">
               🎨 {Math.min(idx + (done ? 1 : 0), config.acts.length)}/{config.acts.length}
             </span>
-            <span className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${timeLeft <= 7 ? 'bg-rose-700 text-white animate-pulse' : 'bg-slate-800 text-white'}`}>
-              ⏱️ {timeLeft}s
+            <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-200 text-xs font-extrabold">
+              ∞ സമയപരിധി ഇല്ല
             </span>
           </div>
           <GameShatterLives lives={shields} maxLives={3} compact />
