@@ -1,34 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SKSSF Guide Game Classic 2D Logo">
   <defs>
-    <linearGradient id="shieldBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#047857"/>
-      <stop offset="55%" stop-color="#065F46"/>
-      <stop offset="100%" stop-color="#022C22"/>
-    </linearGradient>
-    <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FDE68A"/>
-      <stop offset="50%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#B45309"/>
-    </linearGradient>
-    <linearGradient id="pageGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFBEB"/>
-      <stop offset="100%" stop-color="#FDE68A"/>
-    </linearGradient>
+    <clipPath id="skssfLogoClip">
+      <rect x="3" y="3" width="58" height="58" rx="11" />
+    </clipPath>
   </defs>
-  <!-- 3D Heraldic Shield -->
-  <path d="M32 3 L57 12 V33 C57 47 46 56 32 61 C18 56 7 47 7 33 V12 Z" fill="url(#shieldBg)" stroke="url(#goldTrim)" stroke-width="3"/>
-  <!-- Crescent Moon & Star Above Minaret -->
-  <path d="M35.5 11.2 A6.8 6.8 0 1 0 35.5 21.8 A5.2 5.2 0 1 1 35.5 11.2 Z" fill="#FDE047"/>
-  <polygon points="35.6,13.6 36.4,15.6 38.5,15.7 36.9,17 37.4,19 35.6,17.8 33.8,19 34.3,17 32.7,15.7 34.8,15.6" fill="#FEF9C3"/>
-  <!-- Mosque Minaret Behind Open Book -->
-  <line x1="32" y1="22.5" x2="32" y2="25.5" stroke="#FDE047" stroke-width="1.4" stroke-linecap="round"/>
-  <path d="M27.5 31.5 C27.5 26.8 30.2 25.2 32 24.5 C33.8 25.2 36.5 26.8 36.5 31.5 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
-  <rect x="27" y="31.5" width="10" height="2.2" rx="1" fill="#F59E0B"/>
-  <rect x="28.2" y="33.7" width="7.6" height="12" fill="#FFFBEB" stroke="#D97706" stroke-width="0.9"/>
-  <path d="M30.5 39.5 V36.5 A1.5 1.5 0 0 1 33.5 36.5 V39.5 Z" fill="#065F46"/>
-  <!-- Open 3D Book in Foreground -->
-  <path d="M12 40 L32 45.5 L52 40 L54 50.5 L32 55.5 L10 50.5 Z" fill="#B45309"/>
-  <path d="M13 38.5 Q22.5 36.5 32 42 L32 52.5 Q22.5 47.5 12 49 Z" fill="url(#pageGrad)" stroke="#D97706" stroke-width="1"/>
-  <path d="M51 38.5 Q41.5 36.5 32 42 L32 52.5 Q41.5 47.5 52 49 Z" fill="url(#pageGrad)" stroke="#D97706" stroke-width="1"/>
-  <line x1="32" y1="42" x2="32" y2="53" stroke="#92400E" stroke-width="1.4"/>
+
+  <!-- Crisp Flat 2D Outer Frame -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" />
+
+  <!-- SKSSF Flag Reference Layout -->
+  <g clip-path="url(#skssfLogoClip)">
+    <!-- Top-Left Royal Blue Canton (#0B62B5) -->
+    <rect x="3" y="3" width="27" height="37" fill="#0B62B5" />
+    <!-- Pure White Crescent & 5-Pointed Star Opening Toward Upper-Left -->
+    <g transform="translate(17.5, 22) scale(0.42)">
+      <path
+        d="M 2.14,-27.92 A 28,28 0 1,1 -27.92,2.14 A 23.5,23.5 0 1,0 2.14,-27.92 Z"
+        fill="#FFFFFF"
+      />
+      <polygon
+        points="-6.72,-16.52 -4.41,-9.89 2.6,-9.75 -2.99,-5.51 -0.96,1.21 -6.72,-2.8 -12.48,1.21 -10.45,-5.51 -16.04,-9.75 -9.02,-9.89"
+        fill="#FFFFFF"
+      />
+    </g>
+
+    <!-- Top-Right Pure White Field + Classic 2D Mosque & Minaret -->
+    <rect x="30" y="3" width="31" height="37" fill="#FFFFFF" />
+    <g
+      transform="translate(33.5, 9) scale(0.27)"
+      fill="none"
+      stroke="#0F172A"
+      stroke-width="6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <!-- Left Tall Minaret -->
+      <rect x="6" y="18" width="10" height="72" fill="#FFFFFF" />
+      <line x1="6" y1="36" x2="16" y2="36" />
+      <line x1="6" y1="54" x2="16" y2="54" />
+      <path d="M 4,18 C 4,8 18,8 18,18 Z" fill="#0F172A" />
+      <line x1="11" y1="2" x2="11" y2="9" />
+      <!-- Classic Mosque Dome -->
+      <path d="M 22,76 C 24,42 52,32 58,20 C 64,32 92,42 94,76 Z" fill="#FFFFFF" />
+      <path d="M 58,20 L 58,76" />
+      <path d="M 32,52 Q 58,58 84,52" />
+      <!-- Finial Crescent atop Dome -->
+      <path d="M 58,7 L 58,20" />
+      <path d="M 54,4 A 6,6 0 1,0 62,4 A 4.4,4.4 0 1,1 54,4 Z" fill="#0F172A" stroke="none" />
+      <!-- Mosque Plinth Base -->
+      <path d="M 16,76 L 98,76 L 102,90 L 12,90 Z" fill="#0F172A" />
+    </g>
+
+    <!-- Bottom Official SKSSF Green Band (#007A33) -->
+    <rect x="3" y="40" width="58" height="21" fill="#007A33" />
+    <text
+      x="32"
+      y="55"
+      text-anchor="middle"
+      font-size="13.5"
+      font-weight="900"
+      letter-spacing="1.2"
+      fill="#FFFFFF"
+      font-family="Georgia, 'Times New Roman', serif"
+    >
+      SKSSF
+    </text>
+  </g>
 </svg>

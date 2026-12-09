@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { sound } from '../utils/sound';
 import { useGameStagePortal } from './GameFullscreenShell';
-import guideLogoUrl from '../assets/images/skssf_guide_logo_3d_1795802338366.jpg';
 
 /* ============================================================================
  * 1. SHATTERABLE CRYSTAL GLASS ORB LIVES (Replaces ❤️ Hearts in Games)
@@ -300,30 +299,95 @@ export const GuideGameBrandLogo: React.FC<{
   size?: 'sm' | 'lg';
   className?: string;
 }> = ({ size = 'sm', className = '' }) => {
-  const [imgErr, setImgErr] = useState(false);
-  const dim = size === 'lg' ? 'w-20 h-20 rounded-2xl' : 'w-9 h-9 rounded-xl';
-
-  if (imgErr) {
-    return (
-      <div
-        className={`${dim} bg-gradient-to-br from-emerald-700 via-teal-700 to-emerald-950 border-2 border-amber-400 flex items-center justify-center shadow-sm shrink-0 ${className}`}
-      >
-        <Compass className={size === 'lg' ? 'w-10 h-10 text-amber-300' : 'w-5 h-5 text-amber-300'} />
-      </div>
-    );
-  }
+  const dim = size === 'lg' ? 'w-20 h-20 rounded-2xl' : 'w-10 h-10 rounded-xl';
+  const clipId = size === 'lg' ? 'skssfBrandClipLg' : 'skssfBrandClipSm';
 
   return (
     <div
-      className={`${dim} overflow-hidden border-2 border-emerald-600/30 bg-white shadow-xs shrink-0 flex items-center justify-center ${className}`}
+      className={`${dim} overflow-hidden bg-white shrink-0 flex items-center justify-center ${className}`}
     >
-      <img
-        src={guideLogoUrl}
-        alt="ഗൈഡ് ഗെയിം (Guide Game) ലോഗോ"
-        referrerPolicy="no-referrer"
-        onError={() => setImgErr(true)}
-        className="w-full h-full object-cover scale-110"
-      />
+      <svg
+        viewBox="0 0 64 64"
+        className="w-full h-full block"
+        role="img"
+        aria-label="SKSSF ഗൈഡ് ഗെയിം ക്ലാസിക് 2D ലോഗോ"
+      >
+        <defs>
+          <clipPath id={clipId}>
+            <rect x="3" y="3" width="58" height="58" rx="10" />
+          </clipPath>
+        </defs>
+
+        {/* Simple Classic 2D Frame */}
+        <rect
+          x="1.5"
+          y="1.5"
+          width="61"
+          height="61"
+          rx="11.5"
+          fill="#FFFFFF"
+          stroke="#0F172A"
+          strokeWidth="3"
+        />
+
+        {/* Official SKSSF Flag Reference Layout */}
+        <g clipPath={`url(#${clipId})`}>
+          {/* Top-Left Royal Blue Canton (#0B62B5) + Crescent & Star */}
+          <rect x="3" y="3" width="27" height="37" fill="#0B62B5" />
+          <g transform="translate(17.5, 22) scale(0.42)">
+            <path
+              d="M 2.14,-27.92 A 28,28 0 1,1 -27.92,2.14 A 23.5,23.5 0 1,0 2.14,-27.92 Z"
+              fill="#FFFFFF"
+            />
+            <polygon
+              points="-6.72,-16.52 -4.41,-9.89 2.6,-9.75 -2.99,-5.51 -0.96,1.21 -6.72,-2.8 -12.48,1.21 -10.45,-5.51 -16.04,-9.75 -9.02,-9.89"
+              fill="#FFFFFF"
+            />
+          </g>
+
+          {/* Top-Right White Field + Classic 2D Mosque & Minaret */}
+          <rect x="30" y="3" width="31" height="37" fill="#FFFFFF" />
+          <g
+            transform="translate(33.5, 9) scale(0.27)"
+            fill="none"
+            stroke="#0F172A"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="6" y="18" width="10" height="72" fill="#FFFFFF" />
+            <line x1="6" y1="36" x2="16" y2="36" />
+            <line x1="6" y1="54" x2="16" y2="54" />
+            <path d="M 4,18 C 4,8 18,8 18,18 Z" fill="#0F172A" />
+            <line x1="11" y1="2" x2="11" y2="9" />
+            <path d="M 22,76 C 24,42 52,32 58,20 C 64,32 92,42 94,76 Z" fill="#FFFFFF" />
+            <path d="M 58,20 L 58,76" />
+            <path d="M 32,52 Q 58,58 84,52" />
+            <path d="M 58,7 L 58,20" />
+            <path
+              d="M 54,4 A 6,6 0 1,0 62,4 A 4.4,4.4 0 1,1 54,4 Z"
+              fill="#0F172A"
+              stroke="none"
+            />
+            <path d="M 16,76 L 98,76 L 102,90 L 12,90 Z" fill="#0F172A" />
+          </g>
+
+          {/* Bottom Official SKSSF Green Band (#007A33) */}
+          <rect x="3" y="40" width="58" height="21" fill="#007A33" />
+          <text
+            x="32"
+            y="55"
+            textAnchor="middle"
+            fontSize="13.5"
+            fontWeight="900"
+            letterSpacing="1.2"
+            fill="#FFFFFF"
+            fontFamily="Georgia, 'Times New Roman', serif"
+          >
+            SKSSF
+          </text>
+        </g>
+      </svg>
     </div>
   );
 };

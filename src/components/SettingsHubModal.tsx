@@ -67,6 +67,8 @@ import { resetAllCoachMarks } from '../utils/onboardingHints';
 import { containsAbusiveLanguage, sanitizeFinalPlayerText } from '../utils/sanitize';
 import { copyTextToClipboard } from '../utils/shareLink';
 import { sound, SOUND_PACKS, type SoundStateSnapshot } from '../utils/sound';
+import { type ProfilesRegistryState } from '../utils/profileManager';
+import { MultiProfileHubPanel } from './MultiProfileHubPanel';
 
 export type SettingsHubSection =
   | 'all'
@@ -89,6 +91,12 @@ export interface SettingsHubModalProps {
   onOpenLegalInfo: () => void;
   onRestoredBackup?: () => void;
   onDeleteAllProfileData?: () => void;
+  profileRegistry?: ProfilesRegistryState;
+  onCreateProfile?: (params: { name: string; unitName?: string }) => void;
+  onSwitchProfile?: (profileId: string) => void;
+  onResetProfile?: (profileId: string) => void;
+  onDeleteProfile?: (profileId: string) => void;
+  onToggleFriend?: (profileId: string, connect: boolean) => void;
   onToast: (msg: string) => void;
 }
 
@@ -169,6 +177,12 @@ export const SettingsHubModal: React.FC<SettingsHubModalProps> = ({
   onOpenLegalInfo,
   onRestoredBackup,
   onDeleteAllProfileData,
+  profileRegistry,
+  onCreateProfile,
+  onSwitchProfile,
+  onResetProfile,
+  onDeleteProfile,
+  onToggleFriend,
   onToast,
 }) => {
   const { state, updateDisplayNameWithRules, syncRestoredBackupLock } = useEcosystem();
@@ -338,8 +352,8 @@ export const SettingsHubModal: React.FC<SettingsHubModalProps> = ({
   }[] = [
     {
       id: 'profile',
-      title: 'പ്രൊഫൈൽ & ചിഹ്നം',
-      subtitle: 'പേര്, സ്ഥലം, പ്രൊഫൈൽ ചിഹ്നം മാറ്റുക',
+      title: 'പ്രൊഫൈലുകൾ, റീസെറ്റ് & ഡിലീറ്റ്',
+      subtitle: 'പുതിയ പ്രൊഫൈൽ ചേർക്കൽ, മാറൽ, റീസെറ്റ്, ഡിലീറ്റ് & ചിഹ്നം',
       Icon: User,
     },
     {
@@ -382,12 +396,25 @@ export const SettingsHubModal: React.FC<SettingsHubModalProps> = ({
 
   const showProfileSec = showSection('profile', [
     'profile',
+    'multi',
+    'switch',
+    'add',
+    'reset',
+    'delete',
+    'leaderboard',
+    'friend',
     'name',
     'emblem',
     'avatar',
     'district',
     'unit',
     'പ്രൊഫൈൽ',
+    'ചേർക്കുക',
+    'മാറുക',
+    'റീസെറ്റ്',
+    'ഡിലീറ്റ്',
+    'ലീഡർബോർഡ്',
+    'ഫ്രണ്ട്',
     'പേര്',
     'ചിഹ്നം',
     'ജില്ല',
@@ -565,43 +592,89 @@ export const SettingsHubModal: React.FC<SettingsHubModalProps> = ({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
-          {/* Quick Hierarchical Sub-Menu Index (when viewing 'all' and not searching) */}
+          {/* Quick Hierarchical Sub-Menu Index + Multi-Profile Switcher/Add/Reset/Delete */}
           {activeSection === 'all' && !isSearching && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {SECTION_CARDS.map(({ id, title, subtitle, Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    sound.playClick();
-                    setActiveSection(id);
-                  }}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-emerald-400 p-3 text-left flex items-center gap-3 cursor-pointer transition-colors"
-                >
-                  <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 truncate">
-                      {title}
-                    </p>
-                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                      {subtitle}
-                    </p>
+            <div className="space-y-4">
+              {profileRegistry &&
+                onCreateProfile &&
+                onSwitchProfile &&
+                onResetProfile &&
+                onDeleteProfile &&
+                onToggleFriend && (
+                  <div className="rounded-2xl border-2 border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                        <User className="w-4 h-4 text-emerald-700 shrink-0" />
+                        <span>പ്രൊഫൈലുകൾ (ചേർക്കൽ · മാറൽ · റീസെറ്റ് · ഡിലീറ്റ്)</span>
+                      </h3>
+                    </div>
+                    <MultiProfileHubPanel
+                      registry={profileRegistry}
+                      mode="settings"
+                      onCreateProfile={onCreateProfile}
+                      onSwitchProfile={onSwitchProfile}
+                      onResetProfile={onResetProfile}
+                      onDeleteProfile={onDeleteProfile}
+                      onToggleFriend={onToggleFriend}
+                    />
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                </button>
-              ))}
+                )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {SECTION_CARDS.map(({ id, title, subtitle, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setActiveSection(id);
+                    }}
+                    className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-emerald-400 p-3 text-left flex items-center gap-3 cursor-pointer transition-colors"
+                  >
+                    <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 truncate">
+                        {title}
+                      </p>
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                        {subtitle}
+                      </p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
           {/* ==================== 1. PROFILE & NESTED EMBLEM PICKER ==================== */}
           {showProfileSec && (activeSection === 'profile' || isSearching) && (
             <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 space-y-3.5">
+              {profileRegistry &&
+                onCreateProfile &&
+                onSwitchProfile &&
+                onResetProfile &&
+                onDeleteProfile &&
+                onToggleFriend && (
+                  <div className="pb-3 border-b border-slate-200 dark:border-slate-700">
+                    <MultiProfileHubPanel
+                      registry={profileRegistry}
+                      mode="settings"
+                      onCreateProfile={onCreateProfile}
+                      onSwitchProfile={onSwitchProfile}
+                      onResetProfile={onResetProfile}
+                      onDeleteProfile={onDeleteProfile}
+                      onToggleFriend={onToggleFriend}
+                    />
+                  </div>
+                )}
+
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <User className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>പ്രൊഫൈൽ വിവരങ്ങൾ</span>
+                  <span>സജീവ പ്രൊഫൈൽ വിവരങ്ങൾ</span>
                 </h3>
                 <button
                   type="button"

@@ -16,6 +16,8 @@ import { sound } from '../utils/sound';
 import { DailyAndProfileState, UnitProfile } from '../utils/gameStorage';
 import { computePlayerRank, RankProgressBar } from '../utils/rankSystem';
 import { ProfileAvatarBadge } from '../utils/profileAvatar';
+import { type ProfilesRegistryState } from '../utils/profileManager';
+import { MultiProfileHubPanel } from './MultiProfileHubPanel';
 
 export interface ClassicProfileViewProps {
   xp: number;
@@ -26,6 +28,13 @@ export interface ClassicProfileViewProps {
   badges: string[];
   eggsCount: number;
   dailyState: DailyAndProfileState;
+  profileRegistry: ProfilesRegistryState;
+  onCreateProfile: (params: { name: string; unitName?: string }) => void;
+  onSwitchProfile: (profileId: string) => void;
+  onResetProfile: (profileId: string) => void;
+  onDeleteProfile: (profileId: string) => void;
+  onToggleFriend: (profileId: string, connect: boolean) => void;
+  onOpenProfileSettings: () => void;
   onUpdateUnitProfile: (patch: Partial<UnitProfile>) => void;
   onOpenBadgeStudio: () => void;
   onOpenCertificateLesson: () => void;
@@ -47,6 +56,13 @@ export const ClassicProfileView: React.FC<ClassicProfileViewProps> = ({
   badges,
   eggsCount,
   dailyState,
+  profileRegistry,
+  onCreateProfile,
+  onSwitchProfile,
+  onResetProfile,
+  onDeleteProfile,
+  onToggleFriend,
+  onOpenProfileSettings,
   onUpdateUnitProfile,
   onOpenBadgeStudio,
   onOpenCertificateLesson,
@@ -213,6 +229,18 @@ export const ClassicProfileView: React.FC<ClassicProfileViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Multi-Profile Leaderboard & Friend Suggestions */}
+      <MultiProfileHubPanel
+        registry={profileRegistry}
+        mode="profile_tab"
+        onCreateProfile={onCreateProfile}
+        onSwitchProfile={onSwitchProfile}
+        onResetProfile={onResetProfile}
+        onDeleteProfile={onDeleteProfile}
+        onToggleFriend={onToggleFriend}
+        onOpenSettingsProfiles={onOpenProfileSettings}
+      />
 
       {/* Primary Classic Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

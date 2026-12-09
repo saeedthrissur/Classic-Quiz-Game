@@ -145,6 +145,17 @@ import {
 } from './utils/shareLink';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { displayPrefs } from './utils/displayPrefs';
+import { MultiProfileHubPanel } from './components/MultiProfileHubPanel';
+import {
+  createBrowserProfile,
+  deleteBrowserProfile,
+  ensureProfilesInitialized,
+  resetBrowserProfile,
+  switchBrowserProfile,
+  syncActiveProfileSnapshot,
+  toggleProfileFriendConnection,
+  type ProfilesRegistryState,
+} from './utils/profileManager';
 
 const StageLoadingFallback: React.FC = () => (
   <div className="rounded-3xl border border-emerald-200 bg-white p-8 sm:p-10 text-center shadow-2xs space-y-3">
@@ -208,6 +219,13 @@ interface WelcomeIntroScreenProps {
   activeLessonTitle?: string;
   streakDays: number;
   todaySpecialGameDone: boolean;
+  profileRegistry: ProfilesRegistryState;
+  onCreateProfile: (params: { name: string; unitName?: string }) => void;
+  onSwitchProfile: (profileId: string) => void;
+  onResetProfile: (profileId: string) => void;
+  onDeleteProfile: (profileId: string) => void;
+  onToggleFriend: (profileId: string, connect: boolean) => void;
+  onOpenProfileSettings: () => void;
   onStartJourney: () => void;
   onOpenAllLessons: () => void;
   onOpenArcade: () => void;
@@ -223,6 +241,13 @@ const WelcomeIntroScreen: React.FC<WelcomeIntroScreenProps> = ({
   activeLessonTitle,
   streakDays,
   todaySpecialGameDone,
+  profileRegistry,
+  onCreateProfile,
+  onSwitchProfile,
+  onResetProfile,
+  onDeleteProfile,
+  onToggleFriend,
+  onOpenProfileSettings,
   onStartJourney,
   onOpenAllLessons,
   onOpenArcade,
@@ -294,16 +319,19 @@ const WelcomeIntroScreen: React.FC<WelcomeIntroScreenProps> = ({
               </span>
             </div>
 
-            <div>
-              <h1
-                className="text-xl sm:text-3xl font-black leading-snug text-white"
-                style={{ textWrap: 'balance' }}
-              >
-                🎮 കളിച്ചു പഠിക്കാം — വിജ്ഞാന യാത്ര!
-              </h1>
-              <p className="mt-1.5 text-xs sm:text-sm text-emerald-100/95 font-bold leading-snug">
-                സമയപരിധിയോ ലോക്കുകളോ ഇല്ല! 62 പാഠങ്ങളും 35+ മിനി ഗെയിമുകളും സ്വന്തം വേഗത്തിൽ കളിച്ചു പഠിക്കാം.
-              </p>
+            <div className="flex items-center gap-3.5">
+              <GuideGameBrandLogo size="lg" className="ring-2 ring-white/40 shrink-0" />
+              <div className="min-w-0">
+                <h1
+                  className="text-xl sm:text-3xl font-black leading-snug text-white"
+                  style={{ textWrap: 'balance' }}
+                >
+                  കളിച്ചു പഠിക്കാം — വിജ്ഞാന യാത്ര!
+                </h1>
+                <p className="mt-1 text-xs sm:text-sm text-emerald-100/95 font-bold leading-snug">
+                  സമയപരിധിയോ ലോക്കുകളോ ഇല്ല! 62 പാഠങ്ങളും 35+ മിനി ഗെയിമുകളും സ്വന്തം വേഗത്തിൽ കളിച്ചു പഠിക്കാം.
+                </p>
+              </div>
             </div>
 
             {/* Clean Classic Progress Stats */}
@@ -441,6 +469,20 @@ const WelcomeIntroScreen: React.FC<WelcomeIntroScreenProps> = ({
               {LOCAL_FILE_SHARE_NOTICE_ML}
             </div>
           )}
+
+          {/* Dedicated Front Multi-Profile Leaderboard & Friend Suggestions */}
+          <div className="pt-1">
+            <MultiProfileHubPanel
+              registry={profileRegistry}
+              mode="front"
+              onCreateProfile={onCreateProfile}
+              onSwitchProfile={onSwitchProfile}
+              onResetProfile={onResetProfile}
+              onDeleteProfile={onDeleteProfile}
+              onToggleFriend={onToggleFriend}
+              onOpenSettingsProfiles={onOpenProfileSettings}
+            />
+          </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs font-bold text-slate-600">
             <span>✨ 17 വിങ്ങുകൾ · 🏆 സാക്ഷ്യപത്രം</span>
@@ -708,12 +750,31 @@ const LessonWorkspaceFrame: React.FC<LessonWorkspaceFrameProps> = ({
   );
 };
 
-function AppInner() {
+interface AppInnerProps {
+  initialToast?: string;
+  initialBottomTab?: 'lessons' | 'arcade' | 'profile';
+  initialShowIntro?: boolean;
+  onProfileSessionReload: (opts?: {
+    toast?: string;
+    tab?: 'lessons' | 'arcade' | 'profile';
+    showIntro?: boolean;
+  }) => void;
+}
+
+function AppInner({
+  initialToast,
+  initialBottomTab,
+  initialShowIntro,
+  onProfileSessionReload,
+}: AppInnerProps) {
   const {
     state: ecoState,
     deleteProfileAndResetEcosystem,
     syncRestoredBackupLock,
   } = useEcosystem();
+  const [profileRegistry, setProfileRegistry] = useState<ProfilesRegistryState>(() =>
+    ensureProfilesInitialized()
+  );
   const [savedInit] = useState(() => loadSavedGameState());
   const [initialDeepLink] = useState(() => resolveLessonFromUrl(ALL_LESSONS));
   const [initialCompleted] = useState<string[]>(() =>
@@ -763,7 +824,9 @@ function AppInner() {
   const [attemptKey, setAttemptKey] = useState<number>(0);
   const [lessonJumpSeq, setLessonJumpSeq] = useState<number>(0);
 
-  const [showIntro, setShowIntro] = useState<boolean>(() => !initialDeepLink);
+  const [showIntro, setShowIntro] = useState<boolean>(() =>
+    initialShowIntro !== undefined ? initialShowIntro : !initialDeepLink
+  );
   const devUnlocked = false;
   const isPreviewMode = false;
   const [lessonsMapOpen, setLessonsMapOpen] = useState<boolean>(false);
@@ -773,9 +836,11 @@ function AppInner() {
   const [footerIosHint, setFooterIosHint] = useState<boolean>(false);
   const [bossLevel, setBossLevel] = useState<number | null>(null);
   const [grandFinaleOpen, setGrandFinaleOpen] = useState<boolean>(false);
-  const [activeBottomTab, setActiveBottomTab] = useState<'lessons' | 'arcade' | 'profile'>('lessons');
+  const [activeBottomTab, setActiveBottomTab] = useState<'lessons' | 'arcade' | 'profile'>(
+    () => initialBottomTab ?? 'lessons'
+  );
   const [settingsInitialSection, setSettingsInitialSection] = useState<SettingsHubSection>('all');
-  const [ecoToast, setEcoToast] = useState<string | null>(null);
+  const [ecoToast, setEcoToast] = useState<string | null>(() => initialToast ?? null);
 
   const showEcoToast = useCallback((msg: string) => {
     setEcoToast(msg);
@@ -962,6 +1027,132 @@ function AppInner() {
       correct: entries.filter((e) => e.isCorrect).length,
     };
   }, [quizAnswers]);
+
+  const activePlayerName = (
+    dailyState.profile.lockedCertificateName ||
+    dailyState.profile.playerName ||
+    ecoState.identity.displayName ||
+    ''
+  ).trim();
+
+  useEffect(() => {
+    const updated = syncActiveProfileSnapshot({
+      xp,
+      completedLessonsCount: canonicalCompletedCount,
+      quizzesAnswered: quizStats.answered,
+      quizzesCorrect: quizStats.correct,
+      badgesCount: badges.length,
+      streakDays: dailyState.streakDays,
+      ...(activePlayerName ? { name: activePlayerName } : {}),
+      unitName: dailyState.profile.unitName || '',
+      district: dailyState.profile.district || '',
+      avatarEmblemId: dailyState.profile.avatarEmblemId,
+    });
+    setProfileRegistry(updated);
+  }, [
+    xp,
+    canonicalCompletedCount,
+    quizStats.answered,
+    quizStats.correct,
+    badges.length,
+    dailyState.streakDays,
+    dailyState.profile.unitName,
+    dailyState.profile.district,
+    dailyState.profile.avatarEmblemId,
+    activePlayerName,
+  ]);
+
+  const handleCreateProfile = useCallback(
+    (params: { name: string; unitName?: string }) => {
+      const res = createBrowserProfile(params);
+      if (!res.ok || !res.profile) {
+        showEcoToast(res.error || 'പ്രൊഫൈൽ ചേർക്കാൻ കഴിഞ്ഞില്ല.');
+        return;
+      }
+      setSettingsOpen(false);
+      onProfileSessionReload({
+        toast: `✅ പുതിയ പ്രൊഫൈൽ “${res.profile.name}” ചേർത്തു!`,
+        tab: 'lessons',
+        showIntro: true,
+      });
+    },
+    [onProfileSessionReload, showEcoToast]
+  );
+
+  const handleSwitchProfile = useCallback(
+    (profileId: string) => {
+      const res = switchBrowserProfile(profileId);
+      if (!res.ok || !res.profile) {
+        showEcoToast(res.error || 'പ്രൊഫൈലിലേക്ക് മാറാൻ കഴിഞ്ഞില്ല.');
+        return;
+      }
+      setSettingsOpen(false);
+      onProfileSessionReload({
+        toast: `🔄 “${res.profile.name}” പ്രൊഫൈലിലേക്ക് മാറി!`,
+        tab: activeBottomTab,
+        showIntro: activeBottomTab === 'lessons',
+      });
+    },
+    [activeBottomTab, onProfileSessionReload, showEcoToast]
+  );
+
+  const handleResetProfile = useCallback(
+    (profileId: string) => {
+      const res = resetBrowserProfile(profileId);
+      if (!res.ok) return;
+      if (res.wasActive) {
+        setSettingsOpen(false);
+        onProfileSessionReload({
+          toast: `🔄 “${res.profileName}” പ്രൊഫൈൽ പുരോഗതി റീസെറ്റ് ചെയ്തു!`,
+          tab: activeBottomTab,
+          showIntro: true,
+        });
+      } else {
+        setProfileRegistry(syncActiveProfileSnapshot());
+        showEcoToast(`🔄 “${res.profileName}” പ്രൊഫൈൽ പുരോഗതി റീസെറ്റ് ചെയ്തു!`);
+      }
+    },
+    [activeBottomTab, onProfileSessionReload, showEcoToast]
+  );
+
+  const handleDeleteProfile = useCallback(
+    (profileId: string) => {
+      const wasActive = profileId === profileRegistry.activeProfileId;
+      const res = deleteBrowserProfile(profileId);
+      if (!res.ok) return;
+      if (wasActive || res.recreatedFreshDefault) {
+        setSettingsOpen(false);
+        const msg = res.switchedToName
+          ? `🗑️ “${res.deletedName}” ഡിലീറ്റ് ചെയ്തു · “${res.switchedToName}” സജീവമാക്കി.`
+          : `🗑️ “${res.deletedName}” ഡിലീറ്റ് ചെയ്തു.`;
+        onProfileSessionReload({
+          toast: msg,
+          tab: 'lessons',
+          showIntro: true,
+        });
+      } else {
+        setProfileRegistry(syncActiveProfileSnapshot());
+        showEcoToast(`🗑️ “${res.deletedName}” പ്രൊഫൈൽ ഡിലീറ്റ് ചെയ്തു.`);
+      }
+    },
+    [onProfileSessionReload, profileRegistry.activeProfileId, showEcoToast]
+  );
+
+  const handleToggleProfileFriend = useCallback(
+    (targetProfileId: string, connect: boolean) => {
+      const nextReg = toggleProfileFriendConnection(targetProfileId, connect);
+      setProfileRegistry(nextReg);
+      const target = nextReg.profiles.find((p) => p.id === targetProfileId);
+      if (target) {
+        showEcoToast(
+          connect
+            ? `🤝 ${target.name}-നെ കൂട്ടുകാരനായി ചേർത്തു!`
+            : `${target.name}-നെ കൂട്ടുകാർ ലിസ്റ്റിൽ നിന്ന് മാറ്റി.`
+        );
+      }
+    },
+    [showEcoToast]
+  );
 
   const storyboardUnlocked = true;
   const povUnlocked = true;
@@ -1582,6 +1773,16 @@ function AppInner() {
                 badges={badges}
                 eggsCount={collectedEggs.length}
                 dailyState={dailyState}
+                profileRegistry={profileRegistry}
+                onCreateProfile={handleCreateProfile}
+                onSwitchProfile={handleSwitchProfile}
+                onResetProfile={handleResetProfile}
+                onDeleteProfile={handleDeleteProfile}
+                onToggleFriend={handleToggleProfileFriend}
+                onOpenProfileSettings={() => {
+                  setSettingsInitialSection('profile');
+                  setSettingsOpen(true);
+                }}
                 onUpdateUnitProfile={handleUpdateUnitProfile}
                 onOpenBadgeStudio={() => {
                   setBadgeStudioPreset('starter_member');
@@ -1602,7 +1803,7 @@ function AppInner() {
                 onOpenAbout={() => setAboutModalOpen(true)}
                 onOpenLegal={() => setLegalModalOpen(true)}
                 onStartNewAttempt={handleStartNewAttempt}
-                onResetAllData={handleClearAllSavedData}
+                onResetAllData={() => handleResetProfile(profileRegistry.activeProfileId)}
               />
             </Suspense>
           </AppErrorBoundary>
@@ -1630,6 +1831,16 @@ function AppInner() {
             activeLessonTitle={activeLessonTitle}
             streakDays={dailyState.streakDays}
             todaySpecialGameDone={Boolean(dailyState.todaySpecialGameDone)}
+            profileRegistry={profileRegistry}
+            onCreateProfile={handleCreateProfile}
+            onSwitchProfile={handleSwitchProfile}
+            onResetProfile={handleResetProfile}
+            onDeleteProfile={handleDeleteProfile}
+            onToggleFriend={handleToggleProfileFriend}
+            onOpenProfileSettings={() => {
+              setSettingsInitialSection('profile');
+              setSettingsOpen(true);
+            }}
             onStartJourney={() => {
               sound.unlockAudio();
               sound.playClick();
@@ -2076,7 +2287,13 @@ function AppInner() {
             onUpdateUnitProfile={handleUpdateUnitProfile}
             onOpenLegalInfo={() => setLegalModalOpen(true)}
             onRestoredBackup={handleRestoreFromBackup}
-            onDeleteAllProfileData={handleClearAllSavedData}
+            onDeleteAllProfileData={() => handleDeleteProfile(profileRegistry.activeProfileId)}
+            profileRegistry={profileRegistry}
+            onCreateProfile={handleCreateProfile}
+            onSwitchProfile={handleSwitchProfile}
+            onResetProfile={handleResetProfile}
+            onDeleteProfile={handleDeleteProfile}
+            onToggleFriend={handleToggleProfileFriend}
             onToast={showEcoToast}
           />
         </Suspense>
@@ -2332,11 +2549,32 @@ function AppInner() {
 }
 
 export default function App() {
+  const [profileSessionSeq, setProfileSessionSeq] = useState(0);
+  const [sessionOptions, setSessionOptions] = useState<{
+    toast?: string;
+    tab?: 'lessons' | 'arcade' | 'profile';
+    showIntro?: boolean;
+  }>({});
+
+  const handleProfileSessionReload = useCallback(
+    (opts?: { toast?: string; tab?: 'lessons' | 'arcade' | 'profile'; showIntro?: boolean }) => {
+      setSessionOptions(opts || {});
+      setProfileSessionSeq((n) => n + 1);
+    },
+    []
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <ModalHistoryStackProvider>
-        <EcosystemProvider>
-          <AppInner />
+        <EcosystemProvider key={`eco_${profileSessionSeq}`}>
+          <AppInner
+            key={`app_${profileSessionSeq}`}
+            initialToast={sessionOptions.toast}
+            initialBottomTab={sessionOptions.tab}
+            initialShowIntro={sessionOptions.showIntro}
+            onProfileSessionReload={handleProfileSessionReload}
+          />
         </EcosystemProvider>
       </ModalHistoryStackProvider>
     </MotionConfig>
